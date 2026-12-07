@@ -2061,11 +2061,20 @@ description was cut short).
 Rolling hosted back to `snapshot-hosted-before` (`20261127T141432Z-promote-before`) would
 undo the retrieval gain as well and is not recommended; the fix goes forward.
 
-**Recommendation:** A first, because it restores the stored facts today at the price of
-noise, and then a part 3 pilot on the six videos above, with the cap tested against these
-facts (and a higher cap for dialog-heavy windows if 100 words loses them), before the full
-214 calls. Before any of it: the maintainer's check of G82 to G91 against the videos, since
-they are the evidence.
+**Recommendation (revised 2026-12-07; it first said A first): B with a changed prompt gives
+the better quality, and a pilot decides.** A brings the facts back as they were stored, but
+its text is mostly window inventory, its accuracy was never checked (the test showed the
+terms are there, not that the rest is true), and as separate chunks many descriptions
+probably will not rank, which is unmeasured. B is cleaner and ranks better on screen
+questions, but at 100 words it will probably drop long lists. The proposed prompt change
+(not tried): describe only what differs from the normal window (open dialogs, panels,
+menus), list their options in full, and allow about 200 words when a dialog is visible.
+**Pilot:** the six videos above (about 54 windows, so about 54 Gemini calls), comparing A,
+B at 100 words and B with the changed prompt on G82 to G91 by the facts reaching the answer
+context, and checking the other questions for collateral loss. A is only worth promoting
+on its own if the facts are needed in the app before the pilot is done. Before the pilot:
+the maintainer's check of G82 to G91 against the videos (they are the evidence) and the
+Gemini quota and spend cap in AI Studio.
 
 Part 2 of SYNC-012. SYNC-012 part 1 (merged, `89d989a`) makes every **new** video store a
 window as two chunks: the narration (`[Transcript] ...`, id `<url>|fused|<t>`) and the
