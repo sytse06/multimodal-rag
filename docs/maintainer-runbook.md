@@ -453,11 +453,16 @@ tests), so nothing else keeps it awake. Every promotion also needs it awake.
   --location=europe-west4` shows `lastAttemptTime` and an empty `status: {}` when the last
   attempt succeeded.
 - **Not yet proven that a read counts as activity.** The Weaviate documentation does not
-  say what counts. Proof: hosted still awake on **2026-12-06** with no other access to
-  hosted in between (no app questions, no `promote-plan`, no hosted preflight). Any other
-  access restarts the clock, which is harmless: the job's purpose is availability. If the
-  cluster pauses despite the job, the job does not count as activity; wake the cluster and
-  move to a write-based keep-alive (a write needs the admin key, which Cloud Run and the
+  say what counts. **The check of 2026-12-07 was inconclusive:** the cluster was awake and
+  the job had returned HTTP 200 on all 23 attempts since 11-27, but the app was asked
+  questions on 12-01 and 12-07, so the longest stretch without other access was under 6
+  days, short of the 7-day pause. Do not try to prove it by keeping away from hosted;
+  **check backwards:** the first time the logs show 8 or more days with no app question and
+  no maintenance command while the cluster stayed awake, it is proven. App questions are the
+  Cloud Run request logs for `POST /gradio_api/queue/join`; maintenance commands that read
+  hosted (`promote-plan`, hosted preflight) are not in those logs, so count them yourself.
+  If the cluster pauses despite the job, the job does not count as activity; wake the cluster
+  and move to a write-based keep-alive (a write needs the admin key, which Cloud Run and the
   Scheduler must not hold, so decide then).
 - **Not alerted.** Nothing notifies you when the job fails or the cluster pauses (OPS-004
   should alert on Scheduler failures). Until then the preflight line is the only warning.

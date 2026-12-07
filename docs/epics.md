@@ -2000,7 +2000,9 @@ the snapshot to a throwaway Weaviate) showed no loss: top-1 63% to 71%, top-3 84
 and for the 36 questions about a video the video's own chunk in the top 3 from 28% to 75%
 (median rank 6 to 2). That set has no on-screen questions, and its video questions were
 written from the same transcripts, so it favours narration; web-only questions went from
-91% to 86% in the top 3 (two questions).
+91% to 86% in the top 3 (two questions). **That run measured whether the right chunk is
+found, which is the wrong measure for on-screen content: see the check after the promotion
+below, which shows the split removed the on-screen facts from the answers.**
 
 **Promoted to hosted 2026-11-27.** Rehearsed on the 1.40.5 rehearsal copy seeded from the
 newest hosted backup (`20261124T125642Z-promote-after`): the plan showed 213 replaces and
@@ -2012,9 +2014,58 @@ rank 5, import 1), backups `20261127T141432Z-promote-before` and
 `20261127T141453Z-promote-after`. Confirmed afterwards: a fresh plan says 0, 0, 0, 0 with all
 954 unchanged, and the preflight shows local identical to hosted (954 chunks), hosted vectors
 current (lowest 1.0000), hosted 1.40.5. **The hosted access of this day (preflight,
-plans, the promotion) restarts the OPS-007 clock.** The proof (hosted still awake on
-2026-12-06 with no other access in between) still holds, but only if nothing touches hosted
-again until then.
+plans, the promotion) restarts the OPS-007 clock.** (The check of 2026-12-07 was
+inconclusive, see OPS-007.)
+
+**On-screen check after the promotion (2026-11-27): the split improved retrieval and removed
+the on-screen facts from the answers.** Ten on-screen questions (G82 to G91 in
+`config/golden_questions.yaml`) were drafted from full-resolution frames of six old videos
+(Output, Import components, Creating symbols and components, Bill of Materials Editor,
+Group Colors, Drawing Header), each about a dialog or panel whose content the narrator does
+not say (the key terms of every fact were searched for in the stored narration and are
+absent). They were run on the pre-split state, restored from the snapshot into a throwaway
+Weaviate, and on local (equal to hosted since the promotion), with the production
+`retrieve()`:
+
+| Ten on-screen questions | Before the split | After |
+|---|---|---|
+| The video's own chunk in the top 3 | 4 | 7 |
+| The right window of that video in the top 3 | 3 | 6 |
+| Terms of the facts found in the stored chunks of the right window (± one window) | 32 of 33 | **0 of 33** |
+| Terms of the facts in the retrieved top-10 text, which is what an answer is built from | 23 of 33 | **8 of 33** |
+| Questions with every fact term in the answer context | 6 | **3** |
+
+The three that still work (G85, G87, G88) do so only through knowledge-base articles whose
+screenshot descriptions repeat the dialog. The old hybrid chunks did hold the dialog
+contents (alignment options, BOM columns and widths, the group-color table, the header
+fields): the description was cut at the embedder's 400 words for the vector but the whole
+text reached the language model. **So the earlier conclusion that the old descriptions "add
+nothing for on-screen questions" was wrong for answers.** It rested on a retrieval measure
+(is the right chunk in the top 3), and the leave-out decision (decision 1 below) was taken
+on it. Since the promotion of 2026-11-27 14:14 UTC the hosted app cannot answer these
+questions from the video, only from the KB articles that happen to repeat them.
+
+*Limits:* ten questions drafted by one person from frames; term presence in the context is a
+mechanical check and does not prove the model's answer is right; G82 and G86 had no fact
+terms in the context even before the split (their window was not retrieved or the
+description was cut short).
+
+**Options (decision open; the maintainer's call):**
+
+| Option | What it does | Cost and risk |
+|---|---|---|
+| **A. Put the old descriptions back as `[Visual]` chunks** from the snapshot (`runs/split-20261127T110455Z/snapshot-local`), under `<url>\|visual\|<t>` ids | Brings back the stored facts (32 of 33 terms) with no vision calls; the narration chunks keep their narration-only vectors. About 213 adds (hosted 954 to about 1,167); a promotion with a rehearsal | Much of the text is menu and toolbar inventory that almost never ranks and takes result slots; a window can appear twice in the sources until QUAL-003 merges them; the vectors see only the first 400 words of each description. Decision 1 above reopened |
+| **B. SYNC-012 part 3: re-describe with prompt C** | New descriptions, cleaner and capped. About 214 Gemini calls (about 280k input and under 30k output tokens; price not looked up; quota unknown, the 2026-11-09 pilot hit a 429 after 8 calls) | **A 100-word cap probably cannot hold seven alignment options or six columns with widths**; SYNC-012 already found the cap costs this kind of detail. Frame alignment to the window is unsettled. Duplicate windows (QUAL-003) as in A. Does not fix the Voxtral spellings |
+| **C. Leave it as it is** | Nothing | The ten questions fail except through KB articles; every on-screen detail of the 25 old videos is absent |
+
+Rolling hosted back to `snapshot-hosted-before` (`20261127T141432Z-promote-before`) would
+undo the retrieval gain as well and is not recommended; the fix goes forward.
+
+**Recommendation:** A first, because it restores the stored facts today at the price of
+noise, and then a part 3 pilot on the six videos above, with the cap tested against these
+facts (and a higher cap for dialog-heavy windows if 100 words loses them), before the full
+214 calls. Before any of it: the maintainer's check of G82 to G91 against the videos, since
+they are the evidence.
 
 Part 2 of SYNC-012. SYNC-012 part 1 (merged, `89d989a`) makes every **new** video store a
 window as two chunks: the narration (`[Transcript] ...`, id `<url>|fused|<t>`) and the
@@ -2070,7 +2121,8 @@ narration replaces, 214 description adds, 1,157 chunks in total. If they are lef
    when they do, and will be replaced again by SYNC-012 part 3. Left out, the collection
    stays at 943 and the old text stays only in the snapshot. *Recommendation: leave them
    out until they are re-described,* since the measurements gave them no retrieval value.
-   This is the maintainer's call.
+   This is the maintainer's call. *(Taken 2026-11-27: leave them out. Reopened the same day by
+   the on-screen check under "Promoted to hosted"; see its options.)*
 2. **The 42,843-word description:** if descriptions are kept, drop this one, since it is a
    repetition loop; its opening words are window inventory anyway.
 3. **The window with no narration:** its stored chunk holds only a description under the
@@ -2109,7 +2161,7 @@ adjust; none of it is built until its trigger fires.
 |---|---|---|
 | **SYNC-009b**, automated apply | 009a's records show content changing at least weekly over eight weeks **and** the maintainer judges the manual cycle (plan, apply, promote) a burden. Otherwise manual stays the design | The embedding spike (precondition 2), the plan decision (precondition 3, probably Flex at $45 a month), OPS-001/003/004 |
 | **SYNC-011**, changed videos (fingerprint, pipeline version) | A registered video is re-recorded or replaced at the same address (009a's discovery flags a new upload that looks like a replacement), or a stored video's length or captions change. Until then a person redoes one video: roll its run back, fix, run again (runbook section 3) | Nothing beyond the lane that exists |
-| **SYNC-012 part 3**, re-describe the 214 old video chunks with prompt C | After SYNC-013, a measured question set (QUAL-001, or the real-question set written for SYNC-013) shows old-video answers losing on-screen detail. Costs about one vision call per 30-second window | Nothing: the 8 videos yt-dlp could not download are fixed (yt-dlp 2026.11.23, 2026-11-27) |
+| **SYNC-012 part 3**, re-describe the 214 old video chunks with prompt C | After SYNC-013, a measured question set (QUAL-001, or the real-question set written for SYNC-013) shows old-video answers losing on-screen detail. **Met on the draft set 2026-11-27 (G82 to G91: facts in the answer context 23 to 8 of 33 terms), decision open: see the options in SYNC-013.** Costs about one vision call per 30-second window | Nothing: the 8 videos yt-dlp could not download are fixed (yt-dlp 2026.11.23, 2026-11-27) |
 | **SYNC-010**, screenshot re-description | Measurement shows screenshot chunks reaching answers and misleading them (QUAL-007), or a decision to re-describe. The 2026-11-09 pilot found descriptions improved no answer and worsened two | The shared Gemini vision path, which SYNC-012 already built |
 
 **Closing Epic 11.** The epic closes when SYNC-013 is done or decided, OPS-001 to OPS-008
@@ -2297,8 +2349,9 @@ line in `make sync-preflight` (awake, or paused with how to wake it; the other h
 are skipped with one line), and the Cloud Scheduler job `weaviate-keepalive` (every 12 hours,
 a read-only object query with the viewer key in the job header; first run HTTP 200). Chosen
 over a Cloud Run Job, GitHub Actions and a Pi cron for simplicity and because it is
-cloud-resident like SYNC-009a. **Open:** proof that a read counts as activity (hosted awake on
-2026-12-06 with no other access; runbook section 7b), alerts on Scheduler failures
+cloud-resident like SYNC-009a. **Open:** proof that a read counts as activity (the check of
+2026-12-07 was inconclusive: app questions on 12-01 and 12-07 broke the idle stretch; now
+checked backwards from the logs, runbook section 7b), alerts on Scheduler failures
 (OPS-004), the snapshot retention and Flex decisions above. Done: the warning emails reach
 the maintainer (confirmed 2026-11-27).
 
@@ -2621,7 +2674,7 @@ and nothing else, so a query is ranked only by the distance between its embeddin
 stored vectors. The keyword (BM25) index exists and is unused: `text`, `source_name` and
 `section_heading` are searchable with word tokenization and Weaviate's default BM25 settings
 (`b` 0.75, `k1` 1.2), and a direct keyword query returns the right video on local. Not yet
-checked on hosted (OPS-007 quiet period until 2026-12-06).
+checked on hosted.
 
 **Why it might help, and why it might not** (hypotheses to test, not results):
 
