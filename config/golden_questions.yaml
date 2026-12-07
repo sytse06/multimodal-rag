@@ -1193,7 +1193,7 @@ questions:
       - https://www.youtube.com/watch?v=ZqaEPRH09bw
     required_facts:
       - "three choices under Connection lines: Show main groups colors, Show sub groups colors, Do not show group colors"
-    review: open
+    review: correct
 
   - id: G83
     question: "Which positions can I align the drawing header to in the layout drawing?"
@@ -1207,7 +1207,7 @@ questions:
     required_facts:
       - "Align offers None, Bottom Left, Bottom Right, Top Left, Top Right, Middle and Fixed"
       - "the same dialog has Scale and Offset X and Y, and a Sort choice of None, Alphabetically or Position for the attributes"
-    review: open
+    review: correct
 
   - id: G84
     question: "When I import a component to my local library, which extra files can I bring along?"
@@ -1221,7 +1221,7 @@ questions:
     required_facts:
       - "three optional files, each marked 'not required': the corresponding symbol, the corresponding data sheet and the corresponding HydroMan files"
       - "the other main choice is 'Import component without editing'"
-    review: open
+    review: correct
 
   - id: G85
     question: "In the Add to Library wizard, what is the difference between the symbol file, the component file and both?"
@@ -1237,7 +1237,7 @@ questions:
       - "Symbol File (.sym): adds the objects as a new symbol to the library"
       - "Component File (.hcf): creates a new component based on the existing data"
       - "both: adds the objects as a new symbol and creates a new component"
-    review: open
+    review: correct
 
   - id: G86
     question: "Which technical data can I enter for a component in HydroSym?"
@@ -1253,7 +1253,7 @@ questions:
       - "Weight, Height, Clamping Length, PMax, QMax and Price, each with metric and imperial units (kg/lbs, mm/inch, bar/psi, l/min and gpm)"
       - "a Sandwich checkbox and an Attribute and Value list"
       - "checkboxes 'Show in Bill Of Materials' and 'Show Item Number' in the main section"
-    review: open
+    review: correct
 
   - id: G87
     question: "Which columns does the HydroSym bill of materials show by default?"
@@ -1268,7 +1268,7 @@ questions:
     required_facts:
       - "ItemNumber (shown as Pos.), Quantity (Qty.), ComponentType (Type), Manufacturer, Description and ArticleCode"
       - "column widths 12, 8, 45, 30, 60 and 50, and the list is sorted by ItemNumber"
-    review: open
+    review: correct
 
   - id: G88
     question: "What options does the bill of materials column dialog have besides choosing columns?"
@@ -1284,7 +1284,8 @@ questions:
       - "Combine Components (shown in one row even if quantity is not used)"
       - "Keep Accessories with Main and Automatically translate layout, both on by default"
       - "Sort descending (Z to A), Skip components with hidden item numbers, Ignore description list for descriptions"
-    review: open
+      - "a Sort column drop-down (ItemNumber), a 'Use default' button and a 'Modify...' button"
+    review: correct
 
   - id: G89
     question: "Which group colors does HydroSym have by default, and what do they look like?"
@@ -1298,7 +1299,7 @@ questions:
     required_facts:
       - "main groups with key: Pressure (orange, solid, 1), Reservoir (deep sky blue, solid, 2), Control (orange, dashed, 3), Drain (deep sky blue, hidden, 4), Working (chartreuse, solid, 5), and Undefined (0)"
       - "sub groups A1 (green), A2 (medium sea green), B1 (lime), B2 (lime green), all solid"
-    review: open
+    review: correct
 
   - id: G90
     question: "Which drawing headers and borders ship with HydroSym to choose from?"
@@ -1314,7 +1315,7 @@ questions:
       - "under Drawing headers: Default Header, Default_Header 2 and Default_Header 3 (.hdf files)"
       - "under Other layouts: Manifold Design Sheet"
       - "a list of border files such as A3_Border, A4_Border and the Ansi A to E borders, each in a portrait variant"
-    review: open
+    review: correct
 
   - id: G91
     question: "What fields does the default HydroSym drawing header contain?"
@@ -1329,4 +1330,4 @@ questions:
     required_facts:
       - "Drawn by, Checked By, Weight, Paper Size, Page, Scale, Pages, Status, Project Number, Drawing Number and Revision"
       - "a confidentiality notice at the top, and Paro's address and the HydroSym logo on the left"
-    review: open
+    review: correct

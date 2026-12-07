@@ -789,7 +789,9 @@ local both hold 954 chunks (checked 2026-11-27). Phase 2 was reworked on 2026-11
 automating the sync (SYNC-009) needs a scheduler and a policy, not a rewrite: plan and
 apply are separate artifacts, state lives in a ledger in the bucket, and the bucket is the
 source of truth for the registry (see "Design rules for an automatable sync" and "Order of
-work"). Open: SYNC-009a (detect and
+work"). Next, decided 2026-12-07: the partner fetch (QUAL-003 part 1, pulled
+forward from Epic 12), to restore the on-screen facts SYNC-013 took out of the answers.
+Open besides that: SYNC-009a (detect and
 notify, a stub) and OPS-001 to OPS-008. SYNC-009b, SYNC-010, the changed-video half of
 SYNC-011 and SYNC-012 part 3 are deferred with triggers ("Deferred work and its
 triggers"); SYNC-005 and SYNC-006 are dissolved. Phase 3 (production hardening, OPS-001 to OPS-008) was added
@@ -952,9 +954,13 @@ what is left:
 | 6 | SYNC-001 | Stored identity and conversion | done, deployed | Schema change, done |
 | 7 | SYNC-012 | Video frame descriptions: prompt and chunk structure | part 1 built, merged (89d989a) and used on the first new video (2026-11-24); parts 2 and 3 are SYNC-013 and later | Local, then promotion |
 | 8 | SYNC-011 | Video lane: new videos first, changed videos later | new-video half done: first video ingested and promoted 2026-11-24; changed videos not built | Local, then promotion |
-| 9 | SYNC-013 | Split the existing video chunks into narration and description | built, applied to local and promoted to hosted 2026-11-27; the on-screen acceptance question is unchecked | Local, then promotion |
+| 9 | SYNC-013 | Split the existing video chunks into narration and description | built, applied to local and promoted to hosted 2026-11-27; the on-screen check showed the facts were lost; pilot 2026-12-07, restoring them is rows 10 to 13 | Local, then promotion |
+| 10 | QUAL-003 part 1 | Partner fetch: a picked video window brings its description (pulled forward from Epic 12, decided 2026-12-07) | **next**; not started | None until deployed |
+| 11 | SYNC-013 follow-up | Choose A or B-200 by reading generated answers to G82 to G91, then store the choice locally | waits on 10 | None |
+| 12 | OPS-001, 004, 003 | Spend guard, notifications, service account; the deploy this forces carries row 10 (v0.3.0) | not started | Deploy |
+| 13 | SYNC-013 follow-up | Promote the chosen descriptions, **after** the deploy, so the app that receives them can combine them | waits on 11 and 12 | Via promotion |
 | Later | SYNC-010 | Screenshot re-description (an experiment behind the gate) | deferred | Replaces of screenshot chunks |
-| After OPS-001, 003, 004 | SYNC-009a | Detect and notify (read-only), plus channel discovery | stub | None |
+| After row 13 | SYNC-009a | Detect and notify (read-only), plus channel discovery | stub | None |
 | On its trigger | SYNC-009b | Automated apply | stub; see the deferred-work table | Via promotion |
 
 SYNC-005 and SYNC-006 are dissolved into the stories that need them.
@@ -2061,20 +2067,60 @@ description was cut short).
 Rolling hosted back to `snapshot-hosted-before` (`20261127T141432Z-promote-before`) would
 undo the retrieval gain as well and is not recommended; the fix goes forward.
 
-**Recommendation (revised 2026-12-07; it first said A first): B with a changed prompt gives
-the better quality, and a pilot decides.** A brings the facts back as they were stored, but
-its text is mostly window inventory, its accuracy was never checked (the test showed the
-terms are there, not that the rest is true), and as separate chunks many descriptions
-probably will not rank, which is unmeasured. B is cleaner and ranks better on screen
-questions, but at 100 words it will probably drop long lists. The proposed prompt change
-(not tried): describe only what differs from the normal window (open dialogs, panels,
-menus), list their options in full, and allow about 200 words when a dialog is visible.
-**Pilot:** the six videos above (about 54 windows, so about 54 Gemini calls), comparing A,
-B at 100 words and B with the changed prompt on G82 to G91 by the facts reaching the answer
-context, and checking the other questions for collateral loss. A is only worth promoting
-on its own if the facts are needed in the app before the pilot is done. Before the pilot:
-the maintainer's check of G82 to G91 against the videos (they are the evidence) and the
-Gemini quota and spend cap in AI Studio.
+**Pilot (2026-12-07): the prompt matters less than retrieval.** The maintainer checked G82
+to G91 first (all marked correct after three options were added to G88). Six videos, 50
+windows; prompt C at 100 words (B-100) and a changed prompt at up to 200 words that
+describes only open dialogs, panels and menus and lists their options in full (B-200); both
+on `gemini-3.7-flash` through the direct Gemini path (`.env` points at OpenRouter, so it was
+overridden for the pilot), temperature 0; 100 calls, no rejection, no 429. Each arm ran on a
+throwaway Weaviate restored from local; local (954) and hosted were not written. Scripts,
+prompts and descriptions are in `runs/pilot-redescribe-20261207/` (not in the repository).
+
+| As the app retrieves today | Now | A (all 213) | B-100 | B-200 |
+|---|---|---|---|---|
+| Fact terms stored near the right moment (of 33) | 0 | 32 | 11 | 27 |
+| **Fact terms in the answer context** | **8** | **8** | **16** | **17** |
+| Questions with every term (of 10) | 3 | 3 | 4 | 5 |
+
+| Simulated: every picked video window brings its description (see QUAL-003) | A (all 213) | B-100 | B-200 |
+|---|---|---|---|
+| **Fact terms in the answer context** | **30** | **17** | **24** |
+| Questions with every term | 8 | 4 | 7 |
+| Median context in words, over all 91 questions | 3,321 | 1,071 | 1,126 |
+| Contexts cut at the 10,000-token budget | 1 | 0 | 0 |
+
+No arm changed which of the other 79 questions with an expected source had it in the top 3
+(69 in every arm). **Why A adds nothing today:** a description is its own chunk and must win
+one of five video places. In G90 the right window's narration ranks 1 among video chunks and
+its description, which holds the list of headers, ranks 25.
+
+*Limits:*
+
+- Term presence, not answer correctness: no answers were generated. Plain words among the
+  terms (middle, fixed, working, drain) are hit more easily by long text such as A's.
+- The simulation drops a second chunk of a window without refilling to 10; B has more
+  description hits, so the gap between A (30) and B-200 (24) is somewhat overstated. That
+  gap is G91 (3 terms), G86 (2, window not retrieved) and G89 (1).
+- **Accuracy, three frames spot-checked only.** The old description gives "Green, Solid, Key
+  1" for the Working group, a row hidden behind a dialog in that frame (G89's checked answer:
+  chartreuse, key 5). B-200's values matched the frames; it miscounts one set of checkboxes
+  and skips the group tables on G89.
+- **Frame sampling limits B.** G91's header is in none of the frames the pipeline takes
+  today, so no prompt can recover it. G89's table is partly hidden, and G87's frame shows a
+  seventh column the narrator had just added.
+
+**Recommendation (2026-12-07, after the pilot; it replaces "B with a changed prompt gives
+the better quality", which holds only without the partner fetch):**
+
+1. Build the partner fetch (QUAL-003 part 1, **decided 2026-12-07: first**). Without it A is no gain, and B-200 delivers 17 of the
+   27 terms it stores.
+2. Then choose between A and B-200 by generating answers for G82 to G91 with each and
+   reading them, because term counting cannot see invented facts.
+3. Then promote the chosen descriptions, after the deploy that carries the fetch. The code reaches colleagues by a deploy and the
+   content by a promotion; neither helps the old videos without the other.
+
+B-200 on all 214 old windows would be about 263k input and 38k output tokens (price not
+looked up). A needs no calls.
 
 Part 2 of SYNC-012. SYNC-012 part 1 (merged, `89d989a`) makes every **new** video store a
 window as two chunks: the narration (`[Transcript] ...`, id `<url>|fused|<t>`) and the
@@ -2170,10 +2216,11 @@ adjust; none of it is built until its trigger fires.
 |---|---|---|
 | **SYNC-009b**, automated apply | 009a's records show content changing at least weekly over eight weeks **and** the maintainer judges the manual cycle (plan, apply, promote) a burden. Otherwise manual stays the design | The embedding spike (precondition 2), the plan decision (precondition 3, probably Flex at $45 a month), OPS-001/003/004 |
 | **SYNC-011**, changed videos (fingerprint, pipeline version) | A registered video is re-recorded or replaced at the same address (009a's discovery flags a new upload that looks like a replacement), or a stored video's length or captions change. Until then a person redoes one video: roll its run back, fix, run again (runbook section 3) | Nothing beyond the lane that exists |
-| **SYNC-012 part 3**, re-describe the 214 old video chunks with prompt C | After SYNC-013, a measured question set (QUAL-001, or the real-question set written for SYNC-013) shows old-video answers losing on-screen detail. **Met on the draft set 2026-11-27 (G82 to G91: facts in the answer context 23 to 8 of 33 terms), decision open: see the options in SYNC-013.** Costs about one vision call per 30-second window | Nothing: the 8 videos yt-dlp could not download are fixed (yt-dlp 2026.11.23, 2026-11-27) |
+| **SYNC-012 part 3**, re-describe the 214 old video chunks with prompt C | After SYNC-013, a measured question set (QUAL-001, or the real-question set written for SYNC-013) shows old-video answers losing on-screen detail. **Met on the draft set 2026-11-27 (G82 to G91: facts in the answer context 23 to 8 of 33 terms), decision open: see the options and the 2026-12-07 pilot in SYNC-013; either choice needs QUAL-003's partner fetch to pay off.** Costs about one vision call per 30-second window | Nothing: the 8 videos yt-dlp could not download are fixed (yt-dlp 2026.11.23, 2026-11-27) |
 | **SYNC-010**, screenshot re-description | Measurement shows screenshot chunks reaching answers and misleading them (QUAL-007), or a decision to re-describe. The 2026-11-09 pilot found descriptions improved no answer and worsened two | The shared Gemini vision path, which SYNC-012 already built |
 
-**Closing Epic 11.** The epic closes when SYNC-013 is done or decided, OPS-001 to OPS-008
+**Closing Epic 11.** The epic closes when the on-screen descriptions are promoted or
+consciously left out (rows 10 to 13 of "Order of work"), OPS-001 to OPS-008
 are each done or consciously deferred, and SYNC-009a has delivered its four weeks of
 evidence. Everything in the table above stays open as deferred, with its trigger, and is
 not a reason to keep the epic open.
@@ -2444,7 +2491,11 @@ detection is SYNC-009a; the video lane is never scheduled), distributed tracing 
 an external log platform beyond Cloud Logging, embedding-model migration, multi-tenant
 sync, and live webhooks from the content source.
 
-## Epic 12: Answer and Source Quality Calibration (planned)
+## Epic 12: Answer and Source Quality Calibration (planned; QUAL-003 part 1 pulled forward)
+
+**Pulled forward (decided 2026-12-07):** part 1 of QUAL-003, the partner fetch, is built
+during Epic 11, before QUAL-001, because it repairs a loss (SYNC-013) rather than tunes
+quality. The rest of the epic keeps its order.
 
 Epic 11 got the content right: the sync lanes keep hosted equal to what a maintainer
 reviewed. This epic is about what a support colleague sees when they ask a question: the
@@ -2593,18 +2644,46 @@ group in `pyproject.toml` and the QUAL-001 module
 **Branch:** `feature/QUAL-003-merge-sources`
 
 The merge at retrieval that SYNC-012 deferred until the first video had run. It has now run.
+Two parts, built at different times.
+
+**Part 1: the video window and its partner (first; decided 2026-12-07, not started)**
 
 - Group retrieved video chunks by `(source_url, timestamp_seconds)` before the context is
   built: one source per window, taking the better score and keeping both texts, so the
   model sees the narration and what was on screen together
+- **Fetch the partner that did not rank.** The bullet above only combines two chunks that
+  were both retrieved, which removes a duplicate citation and adds no text. For every video
+  window that is picked, look up the window's description by its id (`uuid5` of
+  `<source_url>|visual|<timestamp_seconds>`, as `from_visual_chunk` makes it) and add it to
+  that source, whether or not it ranked. A window without one stays as it is. Which windows
+  are picked, and their order, do not change. The simulation did not refill a place freed by
+  combining two chunks; whether to refill to `top_k` is open for the build
+- The citation list and the inline links show each window once
+
+*Judged without QUAL-001, which does not exist yet:* tests for the combine and the fetch;
+on a local collection holding descriptions, generated answers to G82 to G91 read against
+their required facts, at the hosted app's answer settings (see QUAL-002); the expected
+sources of the other golden questions unchanged; context words and tokens per question
+recorded before and after; the three canaries not worse. Check the reducing-valve question,
+where this should help a value that lives only in the visual chunk.
+
+*Consequence for QUAL-001:* its baseline is taken with part 1 in place.
+
+**Evidence (simulation in the SYNC-013 pilot, 2026-12-07; not built):** with the partner
+fetch, fact terms reaching the answer context went from 8 to 30 of 33 with the old
+descriptions and from 17 to 24 with new 200-word ones; the tables and limits are in
+SYNC-013. With the old descriptions on all videos the median context grows to 3,321 words.
+The old videos have no description chunks today, so for them the code does nothing until
+SYNC-013 or SYNC-012 part 3 stores some; the one video ingested since SYNC-012 has them.
+
+**Part 2: one article, one source (in Epic 12's order)**
+
 - Group web chunks of one article the same way, so one article is not two sources
 - The citation list and the inline links show each source once
-- Judge by QUAL-001: fewer repeated citations, no loss of required facts. Check the
-  reducing-valve question in particular, where merging should help a value that lives
-  only in the visual chunk
+- Judge by QUAL-001: fewer repeated citations, no loss of required facts
 
-**Scope:** `query/retriever.py`, `models/query.py`, the context formatter in
-`query/generator.py`
+**Scope:** `query/retriever.py`, `models/query.py`, `store/weaviate.py` (fetch by id, part
+1), the context formatter in `query/generator.py`
 
 #### QUAL-004 — Relevance Floor and Source Count
 
@@ -2739,10 +2818,11 @@ calls are not tested)
 
 | Order | Story | Why here |
 |---|---|---|
+| First, in Epic 11 | QUAL-003 part 1 | Restores on-screen facts lost in SYNC-013 |
 | 1 | QUAL-001 | Everything else is judged against it |
 | 2 | QUAL-001b | A time-boxed spike beside the baseline; its verdict decides whether a judge joins the measures |
 | 3 | QUAL-002 | The baseline and every later run need the production setting |
-| 4 | QUAL-003, QUAL-008, QUAL-004 | Retrieval-side, cheap, and they change what the prompt sees. QUAL-008 comes before QUAL-004 because it decides what the relevance score means, and the floor cuts on it |
+| 4 | QUAL-003 part 2, QUAL-008, QUAL-004 | Retrieval-side, cheap, and they change what the prompt sees. QUAL-008 comes before QUAL-004 because it decides what the relevance score means, and the floor cuts on it |
 | 5 | QUAL-005, QUAL-006 | Prompt work, judged after the sources are clean |
 | 6 | QUAL-007 | Needs the measurement; may produce a sync ticket |
 
@@ -2751,7 +2831,7 @@ Deploy once at the end of a batch that passed the calibration set, not per story
 ### Epic 12 acceptance criteria
 
 - A calibration set and a command that scores answers exist, and a baseline from before
-  any change is recorded
+  any change is recorded (QUAL-003 part 1 excepted: it is built before the baseline)
 - The DeepEval spike (QUAL-001b) has a recorded verdict, adopted or dropped
 - Local and hosted use the same answer temperature, and the preflight warns when they differ
 - A window's narration and description, and an article's chunks, appear as one source
@@ -2781,8 +2861,8 @@ automated answer evaluation in production.
 | 8 — Configurable AI Inference | 6 | completed | 63+ |
 | 9 — Shareable Weaviate Inference Storage | 6 | completed | 241+ |
 | 10 — Query-Only Ollama Embedding and Cloud Deployment | 1 | completed | TBD |
-| 11 — Observability, Hosted Content Sync and Production Hardening | 22 | in progress (OBS-001 to 003, SYNC-000 to 004, 007, 008, 011 (new videos), 012 part 1 and SYNC-013 done; SYNC-009a and OPS-001 to 008 open; SYNC-009b, SYNC-010 deferred) | ~148 |
-| 12 — Answer and Source Quality Calibration | 9 | planned (not started) | TBD |
+| 11 — Observability, Hosted Content Sync and Production Hardening | 22 | in progress (OBS-001 to 003, SYNC-000 to 004, 007, 008, 011 (new videos), 012 part 1 and SYNC-013 done; QUAL-003 part 1 next, then restoring on-screen descriptions; SYNC-009a and OPS-001 to 008 open; SYNC-009b, SYNC-010 deferred) | ~148 |
+| 12 — Answer and Source Quality Calibration | 9 | planned (not started; QUAL-003 part 1 pulled into Epic 11) | TBD |
 | **Total** | **68** | **10 completed, 1 in progress, 1 planned** | **395 current** |
 
 Per-epic test counts are approximate and overlap where later epics extend earlier modules.
