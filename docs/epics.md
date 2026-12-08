@@ -956,7 +956,7 @@ what is left:
 | 8 | SYNC-011 | Video lane: new videos first, changed videos later | new-video half done: first video ingested and promoted 2026-11-24; changed videos not built | Local, then promotion |
 | 9 | SYNC-013 | Split the existing video chunks into narration and description | built, applied to local and promoted to hosted 2026-11-27; the on-screen check showed the facts were lost; pilot 2026-12-07, restoring them is rows 10 to 13 | Local, then promotion |
 | 10 | QUAL-003 part 1 | Partner fetch: a picked video window brings its description (pulled forward from Epic 12, decided 2026-12-07) built and merged 2026-12-08 | None until deployed |
-| 11 | SYNC-013 follow-up | Choose A or B-200 by reading generated answers to G82 to G91, then store the choice locally | **B-200 chosen 2026-12-08**; not yet stored: no command re-describes the old windows | None |
+| 11 | SYNC-013 follow-up | Choose A or B-200 by reading generated answers to G82 to G91, then store the choice locally | **done 2026-12-08**: B-200 chosen, all 213 old windows described on local (1,167 chunks) | None |
 | 12 | OPS-001, 004, 003 | Spend guard, notifications, service account; the deploy this forces carries row 10 (v0.3.0) | not started | Deploy |
 | 13 | SYNC-013 follow-up | Promote the chosen descriptions, **after** the deploy, so the app that receives them can combine them | waits on 11 and 12 | Via promotion |
 | Later | SYNC-010 | Screenshot re-description (an experiment behind the gate) | deferred | Replaces of screenshot chunks |
@@ -2140,8 +2140,23 @@ low thinking, one frame per 30-second window, guard at 200 words so up to 300 pa
 > in one or two sentences what is being demonstrated. Write plain text of at most 200 words.
 > No markdown, no lists, no bold.
 
-Still to build: a command that re-describes the old windows into `[Visual]` chunks. Open:
-whether new videos switch from prompt C (100 words) to this one.
+**Stored on local 2026-12-08** with `make sync-describe-videos` (runbook section 3d): 213
+descriptions (7 as a test on the Output video, then 206), no video failed, local 954 to
+1,167, hosted not written.
+
+| Check on local after the run | Result |
+|---|---|
+| Words per description (206) | median 61, 24 to 261; 6 over 200 (the guard allows 300) |
+| Written as lists or markdown despite the prompt | 11 |
+| Expected source of the other 79 questions, top 1 / top 3 / top 10 | 56 / 69 / 78, as before |
+| Canaries | 1, 5, 1, as before |
+| Context tokens per question, median / largest | 2,223 / 4,711 (was 1,700 / 4,805) |
+| Fact terms of G82 to G91 in the context | 25 of 33 (was 8) |
+| Answers right, one run at temperature 1, graded by the assistant | G82 to G85 and G90 (5 of 10) |
+| Sampled against frames (HydroMan, HydroCam, HydroSym dialogs) | 3 of 3 values correct |
+
+Still failing: G86, G87, G88, G89 (group names without their colors) and G91 (its header is
+in no sampled frame). Open: whether new videos switch from prompt C (100 words) to this one.
 
 Part 2 of SYNC-012. SYNC-012 part 1 (merged, `89d989a`) makes every **new** video store a
 window as two chunks: the narration (`[Transcript] ...`, id `<url>|fused|<t>`) and the
