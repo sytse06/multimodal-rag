@@ -394,6 +394,18 @@ class WeaviateStore:
 
         return results
 
+    def fetch_texts(self, uuids: list[str]) -> dict[str, str]:
+        """The text of those of these ids that exist, in one query. Read-only."""
+        if not uuids:
+            return {}
+        response = self._collection().query.fetch_objects(
+            filters=Filter.by_id().contains_any(uuids), limit=len(uuids)
+        )
+        return {
+            str(obj.uuid): str(obj.properties.get("text", ""))
+            for obj in response.objects
+        }
+
     def count(self) -> int:
         """Return total number of objects in the collection."""
         collection = self._collection()

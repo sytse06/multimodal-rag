@@ -11,6 +11,11 @@ from pydantic import BaseModel, Field, computed_field
 from multimodal_rag.models import identity
 
 
+def visual_chunk_id(source_url: str, timestamp_seconds: int) -> UUID:
+    """The id of the on-screen description of one video window."""
+    return uuid5(NAMESPACE_URL, f"{source_url}|visual|{timestamp_seconds}")
+
+
 class SourceType(StrEnum):
     VIDEO = "video"
     WEB = "web"
@@ -167,12 +172,8 @@ class SupportChunk(BaseModel):
         shares source_url and timestamp with the window's narration chunk
         (from_fused_chunk), so a citation points at the same moment.
         """
-        stable_id = uuid5(
-            NAMESPACE_URL,
-            chunk.source_url + "|visual|" + str(chunk.start_seconds),
-        )
         return cls(
-            chunk_id=stable_id,
+            chunk_id=visual_chunk_id(chunk.source_url, chunk.start_seconds),
             text=chunk.text,
             source_type=SourceType.VIDEO,
             source_url=chunk.source_url,

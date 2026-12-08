@@ -2,7 +2,7 @@
 
 from unittest.mock import MagicMock
 
-from multimodal_rag.models.chunks import SourceType
+from multimodal_rag.models.chunks import SourceType, visual_chunk_id
 from multimodal_rag.query.retriever import (
     _distance_to_score,
     format_context,
@@ -80,6 +80,92 @@ class TestRetrieve:
         store = self._mock_store([])
         retrieve("q", store, top_k=3)
         store.search.assert_called_once_with("q", top_k=12)
+
+
+URL = "https://yt.com/watch?v=abc"
+
+
+def _hit(uuid: str, text: str, distance: float, **extra: object) -> dict:
+    return {
+        "text": text,
+        "source_type": "video",
+        "source_url": URL,
+        "source_name": "Tutorial",
+        "timestamp_seconds": 30,
+        "_distance": distance,
+        "_uuid": uuid,
+        **extra,
+    }
+
+
+class TestWindowPartner:
+    visual = str(visual_chunk_id(URL, 30))
+
+    def _store(self, hits: list[dict], partners: dict[str, str]) -> MagicMock:
+        store = MagicMock()
+        store.search.return_value = hits
+        store.fetch_texts.return_value = partners
+        return store
+
+    def test_a_picked_window_brings_its_description(self) -> None:
+        store = self._store(
+            [_hit("n", "[Transcript] said", 0.2)], {self.visual: "[Visual] shown"}
+        )
+        [result] = retrieve("q", store)
+        assert result.text == "[Transcript] said\n[Visual] shown"
+        assert result.relevance_score == 0.8
+        store.fetch_texts.assert_called_once_with([self.visual])
+
+    def test_both_ranked_become_one_source_narration_first(self) -> None:
+        store = self._store(
+            [
+                _hit(self.visual, "[Visual] shown", 0.1),
+                _hit("n", "[Transcript] said", 0.3),
+            ],
+            {},
+        )
+        [result] = retrieve("q", store)
+        assert result.text == "[Transcript] said\n[Visual] shown"
+        assert result.relevance_score == 0.9
+        store.fetch_texts.assert_called_once_with([])
+
+    def test_a_ranked_description_alone_stays_as_it_is(self) -> None:
+        store = self._store([_hit(self.visual, "[Visual] shown", 0.1)], {})
+        [result] = retrieve("q", store)
+        assert result.text == "[Visual] shown"
+        store.fetch_texts.assert_called_once_with([])
+
+    def test_a_window_without_description_stays_as_it_is(self) -> None:
+        store = self._store([_hit("n", "[Transcript] said", 0.2)], {})
+        [result] = retrieve("q", store)
+        assert result.text == "[Transcript] said"
+
+    def test_web_chunks_of_one_page_are_left_apart(self) -> None:
+        web = {"source_type": "web", "timestamp_seconds": None}
+        store = self._store(
+            [_hit("a", "one", 0.1, **web), _hit("b", "two", 0.2, **web)], {}
+        )
+        assert [r.text for r in retrieve("q", store)] == ["one", "two"]
+        store.fetch_texts.assert_called_once_with([])
+
+    def test_a_failed_fetch_keeps_the_results(self) -> None:
+        store = self._store([_hit("n", "[Transcript] said", 0.2)], {})
+        store.fetch_texts.side_effect = RuntimeError("down")
+        [result] = retrieve("q", store)
+        assert result.text == "[Transcript] said"
+
+    def test_order_of_the_sources_is_kept(self) -> None:
+        later = str(visual_chunk_id(URL, 60))
+        store = self._store(
+            [
+                _hit("a", "first", 0.1, timestamp_seconds=60),
+                _hit("w", "page", 0.2, source_type="web", timestamp_seconds=None),
+                _hit("b", "third", 0.3),
+            ],
+            {later: "[Visual] x"},
+        )
+        texts = [r.text for r in retrieve("q", store)]
+        assert texts == ["first\n[Visual] x", "page", "third"]
 
 
 class TestFormatContext:

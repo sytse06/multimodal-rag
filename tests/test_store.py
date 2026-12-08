@@ -272,6 +272,31 @@ class TestWeaviateStoreCompatibility:
             store.validate_compatibility(expected_vector_dimension=2)
 
 
+class TestFetchTexts:
+    def _store(self) -> tuple[WeaviateStore, MagicMock]:
+        store = WeaviateStore.__new__(WeaviateStore)
+        store._client = MagicMock()
+        store._tenant = None
+        return store, store._client.collections.get.return_value
+
+    def test_returns_the_text_of_the_ids_that_exist(self) -> None:
+        store, collection = self._store()
+        found = "0b7c6a52-0000-4000-8000-000000000001"
+        absent = "0b7c6a52-0000-4000-8000-000000000002"
+        collection.query.fetch_objects.return_value = SimpleNamespace(
+            objects=[SimpleNamespace(uuid=found, properties={"text": "shown"})]
+        )
+
+        assert store.fetch_texts([found, absent]) == {found: "shown"}
+        assert collection.query.fetch_objects.call_args.kwargs["limit"] == 2
+
+    def test_no_ids_means_no_query(self) -> None:
+        store, collection = self._store()
+
+        assert store.fetch_texts([]) == {}
+        collection.query.fetch_objects.assert_not_called()
+
+
 class TestEnsureCollection:
     def test_creates_required_and_optional_properties(self) -> None:
         store = WeaviateStore.__new__(WeaviateStore)
