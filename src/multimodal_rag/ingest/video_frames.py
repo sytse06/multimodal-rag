@@ -106,6 +106,21 @@ _PROMPT_DESCRIBE = (
     "No markdown, no lists, no bold."
 )
 
+# The prompt the old videos are re-described with (B-200, SYNC-013), as piloted: only
+# what differs from the normal window, options in full. New videos keep the one above.
+DIALOG_PROMPT_VERSION = "d1-2026-12"
+DIALOG_DESCRIPTION_WORDS = 200
+DIALOG_PROMPT = (
+    'This is a frame from a software tutorial video. Describe ONLY what differs '
+    "from the program's normal window: open dialogs, panels, menus, drop-down "
+    'lists and message boxes. Name each one by its title and list all its options, '
+    'fields, buttons, checkboxes and values exactly as written, saying which are '
+    'selected or checked. Do NOT describe the title bar, menu bar, toolbars, tool '
+    'palettes, library sidebar or status bar. If nothing is open, say in one or '
+    'two sentences what is being demonstrated. Write plain text of at most 200 '
+    'words. No markdown, no lists, no bold.'
+)
+
 _PROMPT_TRANSCRIBE = (
     "Transcribe all text visible in this video frame exactly as written. "
     "Include any on-screen captions, labels, step descriptions, callouts, "
@@ -139,7 +154,11 @@ def description_problem(
 
 
 def describe_frame(
-    frame_path: Path, llm: BaseChatModel, transcribe_mode: bool = False
+    frame_path: Path,
+    llm: BaseChatModel,
+    transcribe_mode: bool = False,
+    prompt: str = _PROMPT_DESCRIBE,
+    cap: int = FRAME_DESCRIPTION_WORDS,
 ) -> str:
     """Describe or transcribe a video frame using a vision LLM.
 
@@ -149,7 +168,8 @@ def describe_frame(
     """
     image_bytes = frame_path.read_bytes()
     b64 = base64.b64encode(image_bytes).decode("utf-8")
-    prompt = _PROMPT_TRANSCRIBE if transcribe_mode else _PROMPT_DESCRIBE
+    if transcribe_mode:
+        prompt = _PROMPT_TRANSCRIBE
     # The image comes first: every measurement of the frame prompt sent it that way, and
     # text first gave noticeably different wording on the same frame.
     message = HumanMessage(
@@ -165,8 +185,13 @@ def describe_frame(
         return message_text(llm.invoke([message]))
     problem = None
     for _ in range(2):
-        text = message_text(llm.invoke([message])).strip()
-        problem = description_problem(text)
+        reply = llm.invoke([message])
+        text = message_text(reply).strip()
+        finish = str(getattr(reply, "response_metadata", {}).get("finish_reason"))
+        if finish.upper() in ("MAX_TOKENS", "LENGTH"):
+            problem = "cut off at the output limit"
+        else:
+            problem = description_problem(text, cap)
         if problem is None:
             return text
         logger.warning("Frame description rejected (%s)", problem)

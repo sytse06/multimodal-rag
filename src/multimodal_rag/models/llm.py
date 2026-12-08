@@ -144,7 +144,11 @@ GEMINI_VISION_PREFIX = "gemini:"
 GEMINI_VISION_MAX_OUTPUT_TOKENS = 600
 
 
-def create_vision_llm(settings: AppSettings) -> BaseChatModel:
+def create_vision_llm(
+    settings: AppSettings,
+    max_output_tokens: int = GEMINI_VISION_MAX_OUTPUT_TOKENS,
+    model: str = "",
+) -> BaseChatModel:
     """Create a vision-capable LangChain chat model.
 
     ``VISION_MODEL=gemini:<model>`` calls Gemini directly with the settings the frame
@@ -152,25 +156,26 @@ def create_vision_llm(settings: AppSettings) -> BaseChatModel:
     value is an OpenRouter model id and goes through OpenRouter as before.
     Raises ValueError if vision_model is not configured.
     """
-    if not settings.vision_model:
+    name = model or settings.vision_model
+    if not name:
         raise ValueError("vision_model is not configured in settings")
-    if settings.vision_model.startswith(GEMINI_VISION_PREFIX):
+    if name.startswith(GEMINI_VISION_PREFIX):
         from langchain_google_genai import ChatGoogleGenerativeAI
 
         key = settings.credentials.gemini_api_key
         if not key.get_secret_value():
             raise ValueError("GEMINI_API_KEY is required for a gemini: vision model")
         return ChatGoogleGenerativeAI(
-            model=settings.vision_model.removeprefix(GEMINI_VISION_PREFIX),
+            model=name.removeprefix(GEMINI_VISION_PREFIX),
             api_key=key,
             temperature=0,
             thinking_level="low",
-            max_output_tokens=GEMINI_VISION_MAX_OUTPUT_TOKENS,
+            max_output_tokens=max_output_tokens,
         )
     from langchain_openrouter import ChatOpenRouter
 
     return ChatOpenRouter(
-        model=settings.vision_model,
+        model=name,
         api_key=settings.openrouter_api_key,
         base_url=settings.openrouter_base_url,
         temperature=0.3,
