@@ -955,8 +955,8 @@ what is left:
 | 7 | SYNC-012 | Video frame descriptions: prompt and chunk structure | part 1 built, merged (89d989a) and used on the first new video (2026-11-24); parts 2 and 3 are SYNC-013 and later | Local, then promotion |
 | 8 | SYNC-011 | Video lane: new videos first, changed videos later | new-video half done: first video ingested and promoted 2026-11-24; changed videos not built | Local, then promotion |
 | 9 | SYNC-013 | Split the existing video chunks into narration and description | built, applied to local and promoted to hosted 2026-11-27; the on-screen check showed the facts were lost; pilot 2026-12-07, restoring them is rows 10 to 13 | Local, then promotion |
-| 10 | QUAL-003 part 1 | Partner fetch: a picked video window brings its description (pulled forward from Epic 12, decided 2026-12-07) | **next**; not started | None until deployed |
-| 11 | SYNC-013 follow-up | Choose A or B-200 by reading generated answers to G82 to G91, then store the choice locally | waits on 10 | None |
+| 10 | QUAL-003 part 1 | Partner fetch: a picked video window brings its description (pulled forward from Epic 12, decided 2026-12-07) built 2026-12-08 on `feature/QUAL-003-merge-sources`; the maintainer reads the answers before the merge | None until deployed |
+| 11 | SYNC-013 follow-up | Choose A or B-200 by reading generated answers to G82 to G91, then store the choice locally | answers compared 2026-12-08 (QUAL-003); choice open, B-200 recommended | None |
 | 12 | OPS-001, 004, 003 | Spend guard, notifications, service account; the deploy this forces carries row 10 (v0.3.0) | not started | Deploy |
 | 13 | SYNC-013 follow-up | Promote the chosen descriptions, **after** the deploy, so the app that receives them can combine them | waits on 11 and 12 | Via promotion |
 | Later | SYNC-010 | Screenshot re-description (an experiment behind the gate) | deferred | Replaces of screenshot chunks |
@@ -2122,6 +2122,12 @@ the better quality", which holds only without the partner fetch):**
 B-200 on all 214 old windows would be about 263k input and 38k output tokens (price not
 looked up). A needs no calls.
 
+**After the fetch was built (2026-12-08; real answers, table in QUAL-003): B-200
+recommended, the maintainer decides.** A and B-200 each answer 5 of the 10 right, so A's
+lead in fact terms does not carry into answers. B-200 uses under half the input tokens.
+**Requirement if A is chosen:** run the 213 old descriptions through the description guard
+(length and repetition) before storing them, because of the 42,908-word loop.
+
 Part 2 of SYNC-012. SYNC-012 part 1 (merged, `89d989a`) makes every **new** video store a
 window as two chunks: the narration (`[Transcript] ...`, id `<url>|fused|<t>`) and the
 on-screen description (`[Visual] ...`, id `<url>|visual|<t>`). The 214 video chunks stored
@@ -2646,7 +2652,7 @@ group in `pyproject.toml` and the QUAL-001 module
 The merge at retrieval that SYNC-012 deferred until the first video had run. It has now run.
 Two parts, built at different times.
 
-**Part 1: the video window and its partner (first; decided 2026-12-07, not started)**
+**Part 1: the video window and its partner (first; decided 2026-12-07, built 2026-12-08, not merged or deployed)**
 
 - Group retrieved video chunks by `(source_url, timestamp_seconds)` before the context is
   built: one source per window, taking the better score and keeping both texts, so the
@@ -2668,6 +2674,42 @@ recorded before and after; the three canaries not worse. Check the reducing-valv
 where this should help a value that lives only in the visual chunk.
 
 *Consequence for QUAL-001:* its baseline is taken with part 1 in place.
+
+**Built 2026-12-08.** `retrieve()` returns one result per video window and fetches missing
+descriptions by id in one query; a failed fetch logs a warning and returns the results
+without them. A freed place is not refilled and a description that ranks alone does not
+fetch its narration. Citations needed no change. 715 tests, quality clean.
+
+*On local as it is (954 chunks), before and after:* no expected source changed rank over the
+91 golden questions, canaries 1, 5, 1 both times, median context 1,016 words, and only G78
+gained text (the one video with description chunks). The angled-connection question went
+from 10 sources to 9: the double `@ 01:00` is gone.
+
+*With descriptions, on a throwaway Weaviate, real answers at the hosted settings
+(`gemini-3.6-flash`, temperature 1), one run per question, graded by the assistant and
+**awaiting the maintainer's reading**:*
+
+| G82 to G91 | No descriptions | A (old, all 213) | B-200 (six videos) |
+|---|---|---|---|
+| Fact terms in context (of 33) | 8 | 30 | 24 |
+| Answers right on what was asked | 1 | 5 | 5 |
+| Partly right | 1 | 3 | 0 |
+| Mean input tokens per question | 2,574 | 7,003 | 3,036 |
+| Median context tokens, all 91 questions | 1,700 | 5,727 | 1,933 |
+| Largest context tokens | 4,805 | 62,307 | 4,858 |
+
+- Right with both A and B-200: G82 to G85 and G90. A is partly right on G86, G89 and G91.
+  G87 and G88 fail in every arm: the answers lean on knowledge-base text about another state
+  or another dialog.
+- **A brings back the repetition loop.** The 42,908-word description (HydroSym Explainer:
+  Dimensions at 60 s) is fetched with its window; on G15 the context reaches 62,307 tokens
+  and the budget cuts every source after it. The top-3 measure (69 of 79 in every arm) does
+  not see this.
+- A's invented value reached an answer: G89 says "Green (or Chartreuse)".
+- B-200 covers 50 windows and A 213, so B-200's context size over all videos would be higher
+  than shown (not measured). Not every claim in every answer was checked against the frames.
+
+Scripts and answers are in `runs/qual003-20261208/` (not in the repository).
 
 **Evidence (simulation in the SYNC-013 pilot, 2026-12-07; not built):** with the partner
 fetch, fact terms reaching the answer context went from 8 to 30 of 33 with the old
