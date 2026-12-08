@@ -93,11 +93,10 @@ before it; the same image means a configuration-only revision.
 | 00021 | 2026-11-13 09:01 | `3e164c8` | new | OpenAI streamed usage; Phase 1 verified against live traffic |
 | 00022, 00023 | 2026-11-13 09:40 | none | same as 00021 | Configuration only |
 | 00024 | 2026-11-13 13:28 | `81a4140` | new | SYNC-000 (additive schema properties), cookies from Secret Manager |
-| 00025 | 2026-11-17 13:56 | `45ff43c` | new | SYNC-001 (stored identity), hosted-write guard, startup model warning. **Current** |
+| 00025 | 2026-11-17 13:56 | `45ff43c` | new | SYNC-001 (stored identity), hosted-write guard, startup model warning |
+| 00026 | 2026-12-08 15:38 | `e0260b5` (the `v0.3.0` tag, exact) | new | `v0.3.0`: partner fetch for video windows (QUAL-003 part 1). **Current** |
 
-No query-side commit has landed since 00025, so the live app and `main` agree on how answers
-are produced. Everything after `45ff43c` is ingest and tooling (SYNC-011, SYNC-012 part 1, the
-runbook) plus documentation.
+00026 is the first revision since 00025 that changes how answers are made.
 
 The deployed `LLM_TEMPERATURE` is `1` on Cloud Run; local defaults to `0.3` (see QUAL-002).
 
