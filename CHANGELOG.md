@@ -16,19 +16,14 @@ in ledgers at the end of this file:
 
 ---
 
-## [0.3.0] — unreleased
+## [0.3.0] — 2026-12-08
 
-*Draft written at the backfill (2026-11-24). `/release 0.3.0` finalises it: date, test count,
-and whatever else is deployed first.*
-
-v0.3.0 is the first release since v0.2.0 (2026-09-30) and records nine Cloud Run revisions with new code (and four configuration-only ones) that were deployed from 2026-11-05 to 2026-11-17 without a version bump. For the support colleague it makes answers reproduce the full procedure from the sources, and it makes the live service observable: one structured record per generation with token counts, secrets redacted and the user's question never logged (OBS-001 to OBS-003). For the maintainer it adds the whole hosted-sync toolchain of Epic 11: a source registry in the state bucket, a preflight, a retrieval gate, a page ledger, plan and apply, removals a person must name, and a promotion from local to hosted with a canary write, backups and rollback (SYNC-000 to SYNC-004, SYNC-007, SYNC-008). Hosted chunks now carry a stored identity (SYNC-001). The video lane (`make sync-videos`) and the new frame descriptions (SYNC-011, SYNC-012 part 1) are tooling and are not part of any deployed revision yet. All N tests pass.
+v0.3.0 is the first release since v0.2.0 (2026-09-30). It also records nine Cloud Run revisions with new code, and four configuration-only ones, deployed from 2026-11-05 to 2026-11-17 without a version bump. For the support colleague, answers reproduce the full procedure from the sources, and a video moment found by search now brings its on-screen description along as one source (QUAL-003 part 1); for the older videos that shows once their descriptions are promoted. The live service is observable, with one structured record per generation, secrets redacted and the question never logged (OBS-001 to OBS-003). For the maintainer it adds the hosted-sync toolchain of Epic 11: registry, preflight, retrieval gate, plan and apply, named removals, and promotion with backups and rollback (SYNC-000 to SYNC-004, SYNC-007, SYNC-008), plus the video lane and on-screen descriptions (SYNC-011 to SYNC-013). All 723 tests pass.
 
 ### Added
 
-- A retrieved video window now carries its on-screen description, also when the
-  description did not rank, and appears once in the sources (QUAL-003 part 1).
-- `make sync-describe-videos` adds on-screen descriptions to stored video windows
-  (SYNC-012 part 3); the old videos are described on local, not yet promoted.
+- **QUAL-003 (part 1)** — a retrieved video window carries its on-screen description, also when the description did not rank, and appears once in the sources.
+- **SYNC-012 (part 3)** — `make sync-describe-videos` adds on-screen descriptions to stored video windows; the old videos are described on local, not yet promoted.
 - **OBS-001, OBS-002, OBS-003** — shared logging with JSON output and correlation IDs; one structured metrics record per generation; secrets redacted and the question text no longer logged.
 - **SYNC-000, SYNC-001** — additive schema properties and `document_id`, `content_hash`, `source_lastmod` and video links on every chunk; writes to the hosted collection are refused unless a promotion passes the flag.
 - **SYNC-002 to SYNC-004** — the sitemap inventory, page ledger and hashed sync plan; applying a reviewed plan to local; removals only when a person names them.
@@ -36,8 +31,6 @@ v0.3.0 is the first release since v0.2.0 (2026-09-30) and records nine Cloud Run
 - **SYNC-008** — `make sync-preflight`, the retrieval gate and canary questions (`make sync-gate`), the pinned embedding runtime check, and the maintainer runbook (`docs/maintainer-runbook.md`).
 - **SYNC-013** — `make sync-split-videos` cuts the 213 old hybrid video chunks down to their narration under the same ids (the descriptions are left out); applied to local and promoted to hosted 2026-11-27.
 - **SYNC-011** — `make sync-videos` ingests only videos with no stored chunks; the transcript comes from manual captions, else Gemini (Voxtral is demoted).
-- **yt-dlp 2026.11.23** — the floor is raised from 2026.3.13: with 2026.10.26 eight registered videos (uploaded 2025-10-30 to 2026-03-12) returned "This video is not available"; with 2026.11.23 they download at 1080p.
-- **Voxtral removed** — `voxtral.py`, the `mistralai` dependency, the `MISTRAL_API_KEY` setting and the Voxtral branch of `fetch_transcript_chunks` are deleted; a stray `MISTRAL_API_KEY` in `.env` is ignored. The registry flag `skip_voxtral` is now `silent` (a silent recording); the old name is still accepted, so registries in the bucket need no change.
 - **SYNC-012 (part 1)** — a frame description of at most 100 words and two chunks per 30-second window (`[Transcript]`, `[Visual]`); an opt-in Gemini vision path (`VISION_MODEL=gemini:<model>`).
 - `make weaviate-compat` tests our code against a given Weaviate version.
 - **OPS-007** — a `hosted cluster` line in the preflight (awake, or paused with how to wake it) and the Cloud Scheduler job `weaviate-keepalive`.
@@ -47,6 +40,7 @@ v0.3.0 is the first release since v0.2.0 (2026-09-30) and records nine Cloud Run
 
 ### Fixed
 
+- **yt-dlp 2026.11.23** — the floor is raised from 2026.3.13: with 2026.10.26 eight registered videos (uploaded 2025-10-30 to 2026-03-12) returned "This video is not available"; with 2026.11.23 they download at 1080p.
 - Gemini token counts: usage is summed across streamed chunks and all-zero chunks are ignored (`3f40d15`, `f81ddc0`); OpenAI streamed usage is requested explicitly (`3e164c8`).
 - google-genai function-calling notices dropped from the logs (`d971abc`).
 - Real environment variables override `.env` for flat settings (`f82c90c`); `VISION_MODEL` is read from `.env` (`9d7056f`).
@@ -55,6 +49,7 @@ v0.3.0 is the first release since v0.2.0 (2026-09-30) and records nine Cloud Run
 
 ### Changed
 
+- **Voxtral removed** — `voxtral.py`, the `mistralai` dependency, the `MISTRAL_API_KEY` setting and the Voxtral branch of `fetch_transcript_chunks` are deleted; a stray `MISTRAL_API_KEY` in `.env` is ignored. The registry flag `skip_voxtral` is now `silent` (a silent recording); the old name is still accepted, so registries in the bucket need no change.
 - Answers reproduce full procedures and the context budget is larger (`d8b6ec5`).
 - Gemini and OpenAI model defaults updated; temperature skipped for `gpt-6` (`c4109c5`).
 - The Cloud Run image pins Ollama to 0.40.14 and downloads it from GitHub releases (`393c9bb`).
