@@ -1,6 +1,7 @@
 """Cited answer generation via LangChain chat model."""
 
 import logging
+import re
 from asyncio import Event as AsyncEvent
 from collections.abc import AsyncIterator, Iterator, Mapping
 from threading import Event
@@ -361,15 +362,26 @@ def _build_citations(results: list[SearchResult]) -> list[Citation]:
     ]
 
 
+# One reference or several in one bracket: [2] and [2, 8].
+_REFERENCE = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")
+
+
 def _replace_refs_with_links(
     text: str, results: list[SearchResult]
 ) -> str:
-    """Replace [1], [2] etc. with clickable markdown citation links."""
-    for i, r in enumerate(results, 1):
+    """Replace [1], [2, 3] etc. with clickable markdown citation links."""
+
+    def link(number: int) -> str:
+        if not 1 <= number <= len(results):
+            return f"[{number}]"
+        r = results[number - 1]
         score_pct = round(r.relevance_score * 100)
-        link = f"[{r.citation_label}]({r.citation_url}) ({score_pct}%)"
-        text = text.replace(f"[{i}]", link)
-    return text
+        return f"[{r.citation_label}]({r.citation_url}) ({score_pct}%)"
+
+    return _REFERENCE.sub(
+        lambda match: ", ".join(link(int(n)) for n in match.group(1).split(",")),
+        text,
+    )
 
 
 KB_ARTICLE_PROMPT = """\
