@@ -24,6 +24,8 @@
 #   at              on_screen only: the second of the video the frame was read at; the
 #                   chunk for the window containing it (or the one before) should be found
 #   review          open = the maintainer has not looked at it yet
+#                   (it judges the question and its facts, not an answer to it)
+#   observed        optional: what an answer got wrong, and why if known
 #
 # Basis, second report: Docs Report 2026-06-01 to 2026-11-26 (171 articles, the same count
 # as the collection), used for G37 to G45.
@@ -46,7 +48,7 @@ questions:
       - "use the align function"
       - "select the reference port that is on the grid first, then the port that is out of line"
       - "right click and choose Align Y (shortcut Y) for the Y axis"
-    review: open
+    review: correct
 
   - id: G02
     question: "Can HydroSym make a PDF of the drawing by itself when I close it?"
@@ -60,7 +62,7 @@ questions:
       - "restart HydroSym afterwards"
       - "the PDF is saved in the same folder under the same name as the diagram"
       - "closing the file takes longer because the PDF is generated"
-    review: open
+    review: correct
 
   - id: G03
     question: "Our PLM system keeps the part attributes in XML. How does HydroSym pick them up?"
@@ -74,7 +76,7 @@ questions:
       - "a fixed path for the XML file can be configured"
       - "the node in the XML tree that holds the attributes can be set"
       - "HydroSym attribute names can be mapped to the PDM/PLM attribute names"
-    review: open
+    review: correct
 
   - id: G04
     question: "Can HydroSym be connected to our PDM or PLM workflow, and where do I start?"
@@ -88,7 +90,7 @@ questions:
       - "generic methods exist: shared configuration, automatic generation of drawing PDFs, project attribute exchange"
       - "custom integrations are also done for customers"
       - "contact info@paro.nl; a call to understand the setup comes first"
-    review: open
+    review: correct
 
   - id: G05
     question: "How do I make a cavity in HydroMan so that the steps nobody should change are locked?"
@@ -102,7 +104,8 @@ questions:
       - "hidden steps cannot be changed while creating a manifold; they are greyed out in the Change Hole(s) menu"
       - "they can still be changed by unchecking 'Lock Hidden Diameters', with extreme caution"
       - "the cavity must match the manufacturer's detail drawing"
-    review: open
+    review: correct
+    observed: "Answer incomplete: unlock step of hidden cavities is not mentioned. In the context on local (2026-12-08): the model left it out"
 
   - id: G06
     question: "A cavity has a locating shoulder. Where do I mark it and what does it mean?"
@@ -115,7 +118,8 @@ questions:
       - "check the step that is the locating shoulder (LS) in the Hole Attributes menu"
       - "it is the step the cavity is dimensioned from (zero depth in the datasheet), usually the top spotface"
       - "if it is hidden in the drilling list, a remark like 'LS=0,8' is added to the shown step"
-    review: open
+    review: correct
+    observed: "Answer incomplete: check the step that is the locating shoulder is missing, no mention of hidden in the drilling list. In the context on local (2026-12-08): the model left it out"
 
   - id: G07
     question: "The hole numbers and item numbers overlap in my drawing. How do I move them?"
@@ -128,7 +132,8 @@ questions:
       - "hole text: right click and Drag Hole Text (shortcut H); the spacebar rotates the text"
       - "item number: Drag Item Number (shortcut U)"
       - "hole number position: Move Hole Number Position (shortcut J), after giving a fixed height"
-    review: open
+    review: correct
+    observed: "Answer incomplete: first option is not mentioned, only shortcuts U and J. Not in the context on local (2026-12-08): the article section 'Moving text for a port or cavity' ranked 15"
 
   - id: G08
     question: "How do I engrave the item number of a cavity?"
@@ -141,7 +146,7 @@ questions:
       - "select the hole or cavity and choose Engrave number (Shift+U)"
       - "mark the box in front of the text and press OK"
       - "size and type of the engraving are formatted under Assist; the default equals the hole text settings"
-    review: open
+    review: correct
 
   - id: G09
     question: "How do I make an undercut in a hole in HydroMan?"
@@ -154,7 +159,8 @@ questions:
       - "add two steps to the hole and give them the wanted diameter and depth"
       - "select the hole, press A, select steps 1.2 and 1.3 (Ctrl for several) and mark 'Spotfaced'"
       - "a cross section in the Y axis shows what changes"
-    review: open
+    review: correct
+    observed: "This fact is missing: A cross section in the Y axis shows what changes"
 
   - id: G10
     question: "What does the HydroMan release with the chamfered faces change?"
@@ -167,7 +173,7 @@ questions:
       - "holes on chamfered faces can now be connected and trimmed"
       - "a new align function for holes on chamfered faces"
       - "fixes: trimming to cursor on chamfered surfaces, object scales resetting in the drawing view"
-    review: open
+    review: correct
 
   - id: G11
     question: "Can HydroCam export engraving code for our machining centre?"
@@ -179,7 +185,7 @@ questions:
     required_facts:
       - "yes, HydroCam can export code for engraving"
       - "some customisation may be needed depending on the machining center and requirements"
-    review: open
+    review: correct
 
   - id: G12
     question: "What is HydroCam for, and where do I start with it?"
@@ -191,7 +197,8 @@ questions:
       - https://www.youtube.com/watch?v=I8AzqgoWZds
     required_facts:
       - "HydroCam is Paro's CNC manifold production software"
-    review: open
+    review: correct
+    observed: "The prompt gives a really detailed answer"
 
   - id: G13
     question: "HydroSym says the license is invalid, and I can't deactivate it normally. What can I do?"
@@ -203,7 +210,8 @@ questions:
     required_facts:
       - "run LicenseTool.exe deactivate -e"
       - "the -e parameter forcefully deletes the activation associated with the license"
-    review: open
+    review: correct
+    observed: "The prompt gives a really detailed answer. Also floating Anywhere licenses are mentioned to be used for virtual machines."
 
   - id: G14
     question: "The computer has no internet access. How do I activate HydroSym?"
@@ -216,7 +224,7 @@ questions:
       - "a file based activation in two parts: create an Activation Request and mail it to PARO"
       - "activate with the Activation Response file received from PARO, using TurboActivate.exe > Other options > Manually activate offline"
       - "for a license server: generate ActivationRequest.xml with TurboFloatServer.exe and place the response in the license server folder"
-    review: open
+    review: correct
 
   - id: G15
     question: "After an update the HydroSym text and icons are tiny and don't scale. How do I fix it?"
@@ -229,7 +237,7 @@ questions:
       - "right click the HydroSym icon > Properties > Compatibility tab > Change high DPI settings"
       - "mark 'Override high DPI scaling behavior' and select 'System (Enhanced)'"
       - "restart HydroSym; the cause can be an update or a changed monitor"
-    review: open
+    review: correct
 
   - id: G16
     question: "A customer wants to run HydroSym on a Mac. Is that possible and what about the license?"

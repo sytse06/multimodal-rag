@@ -27,6 +27,8 @@ v0.3.0 is the first release since v0.2.0 (2026-09-30) and records nine Cloud Run
 
 - A retrieved video window now carries its on-screen description, also when the
   description did not rank, and appears once in the sources (QUAL-003 part 1).
+- `make sync-describe-videos` adds on-screen descriptions to stored video windows
+  (SYNC-012 part 3); the old videos are described on local, not yet promoted.
 - **OBS-001, OBS-002, OBS-003** — shared logging with JSON output and correlation IDs; one structured metrics record per generation; secrets redacted and the question text no longer logged.
 - **SYNC-000, SYNC-001** — additive schema properties and `document_id`, `content_hash`, `source_lastmod` and video links on every chunk; writes to the hosted collection are refused unless a promotion passes the flag.
 - **SYNC-002 to SYNC-004** — the sitemap inventory, page ledger and hashed sync plan; applying a reviewed plan to local; removals only when a person names them.

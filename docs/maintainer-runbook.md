@@ -256,6 +256,30 @@ snapshot). It changes local only; it is run once, and a second run finds nothing
 
 **Rollback:** `make snapshot-restore SNAPSHOT_DIR=runs/split-<time>/snapshot-local REPLACE=1`.
 
+### 3d. Adding on-screen descriptions to the old videos (SYNC-012 part 3)
+
+The old videos hold narration only since section 3c. This adds a `[Visual]` description to
+each stored window that has none, with the prompt chosen in SYNC-013 (open dialogs, panels
+and menus, up to 200 words). The app attaches a window's description to its narration only
+from the release that contains the partner fetch (QUAL-003), so **deploy before you
+promote these**. It changes local only.
+
+1. **Run the checks in section 2.** The embedding runtime must be pinned, the YouTube
+   cookies not expired and the Gemini key accepted.
+2. **Dry run:** `make sync-describe-videos DRY=1` lists, per video, the windows to describe
+   (one vision call each). Nothing is downloaded, called or written. A video whose windows
+   all have descriptions is not listed.
+3. **One video first:** `make sync-describe-videos VIDEO=<youtube id>`. It calls
+   `gemini-3.7-flash` with your Gemini key, whatever `VISION_MODEL` says, because the prompt
+   was tested with that model. It asks, locks, snapshots local, describes, and stores a
+   video's descriptions only if every one passed. It then proves nothing else changed and runs the retrieval gate.
+4. **Read a few descriptions** in `runs/describe-<time>/describe.json` against the video.
+5. **The rest:** the same command without `VIDEO=`. A rerun skips what is already
+   described, so after a failure just run it again.
+
+**Rollback:** `make sync-describe-videos ROLLBACK=runs/describe-<time>` deletes exactly the
+descriptions that run added.
+
 ## 4. Stage B: promote to hosted
 
 Choose a quiet moment. While the promotion runs, some hosted chunks hold new vectors and
