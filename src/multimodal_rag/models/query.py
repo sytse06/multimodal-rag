@@ -15,6 +15,7 @@ class SearchResult(BaseModel):
     timestamp_seconds: int | None = None
     section_heading: str | None = None
     relevance_score: float
+    chunk_id: str = ""
 
     @property
     def citation_url(self) -> str:
