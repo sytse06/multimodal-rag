@@ -250,7 +250,7 @@ questions:
       - "use a Windows virtual machine such as Parallels (Windows 11 ARM on Apple Silicon)"
       - "at least 4 GB RAM and 2 CPU cores for the VM"
       - "node-locked licenses do not run in a VM; a floating Anywhere License is needed"
-    review: open
+    review: correct
 
   - id: G17
     question: "multiple sheets"
@@ -261,7 +261,7 @@ questions:
       - https://hydrosym.paro.nl/article/523-tutorial-using-multiple-sheets
       - https://youtu.be/qAeq5nJLgtg
     required_facts: []   # a bare search term: the check is that the right source ranks, not an answer
-    review: open
+    review: correct
 
   - id: G18
     question: "drawing header"
@@ -271,7 +271,7 @@ questions:
     expect:
       - https://www.youtube.com/watch?v=oBxuJSyWepU
     required_facts: []
-    review: open
+    review: correct
 
   - id: G19
     question: "How do I draw connection lines and let HydroSym suggest them?"
@@ -281,11 +281,14 @@ questions:
     expect:
       - https://hydrosym.paro.nl/article/490-video-drawing-auto-suggesting-connection-lines
       - https://www.youtube.com/watch?v=RSOUsEIJzSE
-    required_facts: []   # the article is one sentence; facts must come from the video transcript. Review needed.
-    review: open
+    required_facts:
+      - "start a connection line with the icon in the sidebar or the shortcut C"
+      - "manual: select a port, left-click at each turn, right-click the destination port to finish"
+      - "suggested: select two ports and HydroSym previews a grey line; adjust it by working back toward the first port, then right-click to accept"
+      - "the suggested line is built from the port selected last"
+    review: correct
+    observed: "Answer correct (2026-12-08). Grouped references such as [2, 8] stayed as bare numbers. Article 376 says a red square marks the starting point, the video says bright blue"
 
-  # Questions the knowledge base is expected NOT to answer. Unchecked: confirm by reading
-  # the retrieved sources before relying on these.
   - id: G20
     question: "What does a HydroSym license cost?"
     product: hydrosym

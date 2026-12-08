@@ -102,6 +102,16 @@ class TestReplaceRefsWithLinks:
         assert "[99]" in replaced
         assert "[1]" not in replaced
 
+    def test_several_refs_in_one_bracket_each_become_a_link(self) -> None:
+        results = [_video_result(0.9), _web_result(0.8)]
+        video = _replace_refs_with_links("[1]", results)
+        web = _replace_refs_with_links("[2]", results)
+
+        assert _replace_refs_with_links("Do this [1, 2].", results) == (
+            f"Do this {video}, {web}."
+        )
+        assert _replace_refs_with_links("[2,9]", results) == f"{web}, [9]"
+
 
 class TestContentToText:
     def test_plain_text_is_unchanged(self) -> None:
