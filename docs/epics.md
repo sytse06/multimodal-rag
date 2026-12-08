@@ -830,7 +830,7 @@ note and in SYNC-008.
 
 ### Phase 1: Observability
 
-#### OBS-001 — Central Logging Configuration and Correlation (done, deployed, verified)
+#### OBS-001 — Central Logging Configuration and Correlation (done, deployed, verified; released v0.3.0 2026-12-08)
 
 **Branch:** `feature/OBS-001-logging-config`
 
@@ -848,7 +848,7 @@ note and in SYNC-008.
 **Scope:** new `src/multimodal_rag/logging_config.py`, `app.py`, `ingest/__main__.py`,
 `query/generator.py`
 
-#### OBS-002 — Inference Metrics Logging (done, deployed, verified)
+#### OBS-002 — Inference Metrics Logging (done, deployed, verified; released v0.3.0 2026-12-08)
 
 **Branch:** `feature/OBS-002-inference-metrics`
 
@@ -866,7 +866,7 @@ note and in SYNC-008.
 
 **Scope:** `src/multimodal_rag/query/generator.py`, `app.py`, `models/inference.py`
 
-#### OBS-003 — Logging Privacy and Secret Safety (done, deployed, verified)
+#### OBS-003 — Logging Privacy and Secret Safety (done, deployed, verified; released v0.3.0 2026-12-08)
 
 **Branch:** `feature/OBS-003-logging-safety`
 
@@ -955,7 +955,7 @@ what is left:
 | 7 | SYNC-012 | Video frame descriptions: prompt and chunk structure | part 1 built, merged (89d989a) and used on the first new video (2026-11-24); parts 2 and 3 are SYNC-013 and later | Local, then promotion |
 | 8 | SYNC-011 | Video lane: new videos first, changed videos later | new-video half done: first video ingested and promoted 2026-11-24; changed videos not built | Local, then promotion |
 | 9 | SYNC-013 | Split the existing video chunks into narration and description | built, applied to local and promoted to hosted 2026-11-27; the on-screen check showed the facts were lost; pilot 2026-12-07, restoring them is rows 10 to 13 | Local, then promotion |
-| 10 | QUAL-003 part 1 | Partner fetch: a picked video window brings its description (pulled forward from Epic 12, decided 2026-12-07) built and merged 2026-12-08 | None until deployed |
+| 10 | QUAL-003 part 1 | Partner fetch: a picked video window brings its description (pulled forward from Epic 12, decided 2026-12-07) **done, released v0.3.0 2026-12-08** | Deploy |
 | 11 | SYNC-013 follow-up | Choose A or B-200 by reading generated answers to G82 to G91, then store the choice locally | **done 2026-12-08**: B-200 chosen, all 213 old windows described on local (1,167 chunks) | None |
 | 12 | OPS-001, 004, 003 | Spend guard, notifications, service account; the deploy this forces carries row 10 (v0.3.0) | not started | Deploy |
 | 13 | SYNC-013 follow-up | Promote the chosen descriptions, **after** the deploy, so the app that receives them can combine them | waits on 11 and 12 | Via promotion |
@@ -965,7 +965,7 @@ what is left:
 
 SYNC-005 and SYNC-006 are dissolved into the stories that need them.
 
-#### SYNC-000 — Schema Readiness (done, deployed 2026-11-13)
+#### SYNC-000 — Schema Readiness (done, deployed 2026-11-13; released v0.3.0 2026-12-08)
 
 **Branch:** `feature/SYNC-000-schema-readiness`
 
@@ -993,7 +993,7 @@ would make Cloud Run fail its startup check and return 503.
 
 **Scope:** `src/multimodal_rag/store/weaviate.py`, `tests/test_store.py`
 
-#### SYNC-001 — Stored Identity, Conversion and Chunk Quality (done, deployed 2026-11-17)
+#### SYNC-001 — Stored Identity, Conversion and Chunk Quality (done, deployed 2026-11-17; released v0.3.0 2026-12-08)
 
 **Branch:** `feature/SYNC-001-chunk-identity`
 
@@ -1094,7 +1094,7 @@ fields wait for SYNC-010 and SYNC-011, which read them):
   (older backups lack the identity fields; the schema stays either way). The promote policy does not limit a plan of property-only
   replaces, so the plan must be read.
 
-#### SYNC-002 — Page Ledger, Inventory and Plan (done, 2026-11-16; read-only)
+#### SYNC-002 — Page Ledger, Inventory and Plan (done, 2026-11-16; read-only; released v0.3.0 2026-12-08)
 
 **Branch:** `feature/SYNC-002-sync-plan`
 
@@ -1201,7 +1201,7 @@ Tests and docs ship with this story.
 **Scope:** new `src/multimodal_rag/sync/` package (ledger, inventory, plan, policy,
 manifest), `config/sync-policy.yaml`, `Makefile`
 
-#### SYNC-003 — Apply a Plan to the Target Collection (done, 2026-11-17; reaches hosted through SYNC-007)
+#### SYNC-003 — Apply a Plan to the Target Collection (done, 2026-11-17; reaches hosted through SYNC-007; released v0.3.0 2026-12-08)
 
 **Branch:** `feature/SYNC-003-sync-apply`
 
@@ -1311,7 +1311,7 @@ Tests and docs ship with this story.
 
 **Scope:** `src/multimodal_rag/sync/`, `store/weaviate.py`, `Makefile`
 
-#### SYNC-004 — Removed Pages and Sources (done, 2026-11-17; reaches hosted through SYNC-007)
+#### SYNC-004 — Removed Pages and Sources (done, 2026-11-17; reaches hosted through SYNC-007; released v0.3.0 2026-12-08)
 
 **Branch:** `feature/SYNC-004-removals`
 
@@ -1378,7 +1378,7 @@ procedure is the maintainer runbook in SYNC-008. The README, `docs/pipeline.md` 
 `docs/gcp-deployment.txt` updates, and the "out of scope" lists in Epics 9 and 10, are
 done at the end of SYNC-007.
 
-#### SYNC-007 — Promote Local to Hosted (done, 2026-11-17)
+#### SYNC-007 — Promote Local to Hosted (done, 2026-11-17; released v0.3.0 2026-12-08)
 
 **Branch:** `feature/SYNC-007-promote`
 
@@ -1477,7 +1477,7 @@ Tests and docs ship with this story.
 
 **Scope:** `src/multimodal_rag/sync/`, `store/weaviate.py`, `Makefile`
 
-#### SYNC-008 — Maintainer Preflight, Sources of Truth, and Release Gate (done for manual operation, 2026-11-17; leftovers moved to SYNC-009, SYNC-011 and OPS-007)
+#### SYNC-008 — Maintainer Preflight, Sources of Truth, and Release Gate (done for manual operation, 2026-11-17; leftovers moved to SYNC-009, SYNC-011 and OPS-007; released v0.3.0 2026-12-08)
 
 **Branch:** `feature/SYNC-008-preflight`
 
@@ -1697,7 +1697,7 @@ Evidence: `docs/screenshot-description-pilot.md`.
 
 **Scope:** `models/chunks.py`, `ingest/web_images.py`, `models/llm.py`
 
-#### SYNC-011 — Video Lane: New and Changed Videos (new videos done, first run 2026-11-24; changed videos not built)
+#### SYNC-011 — Video Lane: New and Changed Videos (new videos done, first run 2026-11-24; changed videos not built; released v0.3.0 2026-12-08)
 
 **Branch:** `feature/SYNC-011-video-lane`
 
@@ -1787,7 +1787,7 @@ hosted through SYNC-007.
 
 **Scope:** `ingest/__main__.py`, `ingest/youtube.py`, `Makefile`
 
-#### SYNC-012 — Video Frame Descriptions: Prompt and Chunk Structure (measured 2026-11-23; part 1 built, merged and used 2026-11-24)
+#### SYNC-012 — Video Frame Descriptions: Prompt and Chunk Structure (measured 2026-11-23; part 1 built, merged and used 2026-11-24; released v0.3.0 2026-12-08)
 
 **Branch:** `feature/SYNC-012-frame-descriptions`
 
@@ -1978,7 +1978,7 @@ SYNC-011 is ingested only after part 1.
 
 **Scope:** `ingest/video_frames.py`, `ingest/videos.py`, `models/llm.py`, `models/chunks.py`
 
-#### SYNC-013 — Split the Existing Video Chunks into Narration and Description (built, applied to local and promoted to hosted 2026-11-27)
+#### SYNC-013 — Split the Existing Video Chunks into Narration and Description (built, applied to local and promoted to hosted 2026-11-27; released v0.3.0 2026-12-08)
 
 **Branch:** `feature/SYNC-013-split-video-chunks`
 
@@ -2682,7 +2682,7 @@ group in `pyproject.toml` and the QUAL-001 module
 The merge at retrieval that SYNC-012 deferred until the first video had run. It has now run.
 Two parts, built at different times.
 
-**Part 1: the video window and its partner (first; decided 2026-12-07, built and merged 2026-12-08, not deployed)**
+**Part 1: the video window and its partner (first; decided 2026-12-07, done, released v0.3.0 2026-12-08)**
 
 - Group retrieved video chunks by `(source_url, timestamp_seconds)` before the context is
   built: one source per window, taking the better score and keeping both texts, so the
