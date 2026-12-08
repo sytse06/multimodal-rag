@@ -3,7 +3,7 @@
 All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 Versioning: [Semantic Versioning](https://semver.org/); the routine is `docs/version-split.md`
-and the `/release` skill (`.claude/skills/release.md`).
+and the `/release` skill (`.claude/skills/release/SKILL.md`).
 
 Stories are described in `docs/epics.md`; this file says when each one shipped. Two kinds of
 change reach colleagues, and the release entries below cover the first. Both are also listed

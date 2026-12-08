@@ -30,7 +30,7 @@ make release VERSION=x.y.z  # Bump, commit, tag and push (run via /release)
 
 ## Skills
 
-- **release** (`.claude/skills/release.md`, versioned in git) — full release routine: pre-flight, epic status, CHANGELOG, version bump, tag and push, Cloud Run deploy, revision ledger row, GitHub release, health check. Trigger: `/release [version]`
+- **release** (`.claude/skills/release/SKILL.md`, versioned in git) — full release routine: pre-flight, epic status, CHANGELOG, version bump, tag and push, Cloud Run deploy, revision ledger row, GitHub release, health check. Trigger: `/release [version]`
 
 When the user types `/release`, invoke the Skill tool with `skill: "release"` before doing anything else.
 Releases and content promotions are recorded in `CHANGELOG.md`; epics.md describes the stories.
