@@ -952,7 +952,7 @@ what is left:
 | 4 | SYNC-007 | Promote to hosted: snapshot, copy vectors, verify | done | The only hosted write |
 | 5 | SYNC-008 | Preflight, registry, runbook | done for manual operation | None |
 | 6 | SYNC-001 | Stored identity and conversion | done, deployed | Schema change, done |
-| 7 | SYNC-012 | Video frame descriptions: prompt and chunk structure | part 1 built, merged (89d989a) and used on the first new video (2026-11-24); parts 2 and 3 are SYNC-013 and later | Local, then promotion |
+| 7 | SYNC-012 | Video frame descriptions: prompt and chunk structure | part 1 built, merged (89d989a) and used on the first new video (2026-11-24); part 2 became SYNC-013; part 3 (re-describe the old windows) done and promoted 2026-12-10 | Local, then promotion |
 | 8 | SYNC-011 | Video lane: new videos first, changed videos later | new-video half done: first video ingested and promoted 2026-11-24; changed videos not built | Local, then promotion |
 | 9 | SYNC-013 | Split the existing video chunks into narration and description | built, applied to local and promoted to hosted 2026-11-27; the on-screen check showed the facts were lost; pilot 2026-12-07, restoring them is rows 10 to 13 | Local, then promotion |
 | 10 | QUAL-003 part 1 | Partner fetch: a picked video window brings its description (pulled forward from Epic 12, decided 2026-12-07) **done, released v0.3.0 2026-12-08** | Deploy |
@@ -1693,6 +1693,12 @@ experiment to run behind the retrieval gate, not a precondition.
 - Re-measure with the retrieval gate and the 57-query retrieval measurement; keep the
   change only if retrieval does not get worse
 
+**A renamed page loses its screenshot descriptions (found 2026-12-10).** The web sync writes
+page text only. A page that gets a new address is a new page plus a removal, so confirming the
+removal deletes its screenshot descriptions and nothing recreates them. The first case was the
+HydroSym drawing header tutorial (`447-tutorial-drawing-header`): 15 descriptions deleted. The
+backup `snapshots/20261210T113606Z-promote-before` still holds them, under the old address.
+
 Evidence: `docs/screenshot-description-pilot.md`.
 
 **Scope:** `models/chunks.py`, `ingest/web_images.py`, `models/llm.py`
@@ -2252,8 +2258,7 @@ adjust; none of it is built until its trigger fires.
 |---|---|---|
 | **SYNC-009b**, automated apply | 009a's records show content changing at least weekly over eight weeks **and** the maintainer judges the manual cycle (plan, apply, promote) a burden. Otherwise manual stays the design | The embedding spike (precondition 2), the plan decision (precondition 3, probably Flex at $45 a month), OPS-001/003/004 |
 | **SYNC-011**, changed videos (fingerprint, pipeline version) | A registered video is re-recorded or replaced at the same address (009a's discovery flags a new upload that looks like a replacement), or a stored video's length or captions change. Until then a person redoes one video: roll its run back, fix, run again (runbook section 3) | Nothing beyond the lane that exists |
-| **SYNC-012 part 3**, re-describe the 214 old video chunks with prompt C | After SYNC-013, a measured question set (QUAL-001, or the real-question set written for SYNC-013) shows old-video answers losing on-screen detail. **Met on the draft set 2026-11-27 (G82 to G91: facts in the answer context 23 to 8 of 33 terms), decision open: see the options and the 2026-12-07 pilot in SYNC-013; either choice needs QUAL-003's partner fetch to pay off.** Costs about one vision call per 30-second window | Nothing: the 8 videos yt-dlp could not download are fixed (yt-dlp 2026.11.23, 2026-11-27) |
-| **SYNC-010**, screenshot re-description | Measurement shows screenshot chunks reaching answers and misleading them (QUAL-007), or a decision to re-describe. The 2026-11-09 pilot found descriptions improved no answer and worsened two | The shared Gemini vision path, which SYNC-012 already built |
+| **SYNC-010**, screenshot re-description | Measurement shows screenshot chunks reaching answers and misleading them (QUAL-007), or a decision to re-describe. The 2026-11-09 pilot found descriptions improved no answer and worsened two, or a renamed page's lost screenshot descriptions are missed in an answer | The shared Gemini vision path, which SYNC-012 already built |
 
 **Closing Epic 11.** The epic closes when the on-screen descriptions are promoted or
 consciously left out (rows 10 to 13 of "Order of work"), OPS-001 to OPS-008
