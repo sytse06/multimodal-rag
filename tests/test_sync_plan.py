@@ -27,6 +27,7 @@ from multimodal_rag.sync.plan import (
     hash_is_valid,
     staleness,
 )
+from multimodal_rag.sync.plan_cli import next_step
 from multimodal_rag.sync.policy import PlanStats, Policy, evaluate, load_policy
 
 HOST = "hydroman.paro.nl"
@@ -406,3 +407,15 @@ def test_an_older_plan_format_is_refused() -> None:
     plan.plan_hash = compute_hash(plan)
 
     assert "plan format 1" in staleness(plan, "7", "42")[0]
+
+
+def test_the_plan_ends_with_the_apply_command_for_its_run() -> None:
+    lines = next_step(_plan(), Path("runs/abc"))
+
+    assert lines[0] == "next: make sync-apply RUN=runs/abc"
+
+
+def test_a_plan_with_no_pages_has_no_apply_command() -> None:
+    empty = build_plan(inputs([], [], {}))
+
+    assert next_step(empty, Path("runs/abc")) == ["next: nothing to apply"]

@@ -30,6 +30,7 @@ from multimodal_rag.sync.promote import (
     rollback,
     to_objects,
 )
+from multimodal_rag.sync.promote_cli import after_canary, next_step
 
 FINGERPRINT = {"ollama_version": "0.40.14", "model_digest": "d" * 64}
 # The fake collections have a handful of objects, so one delete is a big share.
@@ -518,3 +519,17 @@ def test_rollback_to_a_snapshot_from_before_the_schema_grew_reports_clean() -> N
     target = ExtendedSide(list(plain.rows.values()))
 
     assert rollback(snapshot, target, FakeLock()) == []
+
+
+def test_the_promotion_plan_ends_with_the_command_for_its_run() -> None:
+    plan = plan_for(FakeSide([]), FakeSide([]))
+    changed = plan.model_copy(update={"add": [str(uuid4())]})
+    run_dir = Path("runs/promote-hosted-x")
+
+    assert next_step(plan, run_dir) == ["next: nothing to promote"]
+    assert next_step(changed, run_dir)[0] == f"next: make promote RUN={run_dir}"
+
+
+def test_after_a_canary_the_next_step_is_a_new_plan() -> None:
+    assert after_canary("hosted") == "next: make promote-plan"
+    assert after_canary("rehearsal") == "next: make promote-plan TARGET=rehearsal"

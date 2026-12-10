@@ -63,6 +63,20 @@ def summary(plan: Plan) -> list[str]:
     return lines
 
 
+def next_step(plan: Plan, run_dir: Path) -> list[str]:
+    """The command to copy, so the run directory never has to be looked up."""
+    if not plan.totals["pages"] and not plan.removals:
+        return ["next: nothing to apply"]
+    lines = [f"next: make sync-apply RUN={run_dir}"]
+    if plan.policy.status != "within":
+        lines.append("  add ACCEPT_REVIEW=1 once you have read the policy reasons")
+    if plan.removals:
+        lines.append(
+            "  removal candidates are kept unless named in CONFIRM_REMOVALS='<url>'"
+        )
+    return lines
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify", action="store_true")
@@ -127,6 +141,8 @@ def main() -> None:
         sys.exit(1)
     print(plan.model_dump_json(indent=2) if args.json else "\n".join(summary(plan)))
     print(f"kept: {where}")
+    if not args.json:
+        print("\n".join(next_step(plan, run_dir)))
     sys.exit(0 if plan.policy.status == "within" else EXIT_NEEDS_REVIEW)
 
 
