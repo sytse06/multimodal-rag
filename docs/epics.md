@@ -958,7 +958,7 @@ what is left:
 | 10 | QUAL-003 part 1 | Partner fetch: a picked video window brings its description (pulled forward from Epic 12, decided 2026-12-07) **done, released v0.3.0 2026-12-08** | Deploy |
 | 11 | SYNC-013 follow-up | Choose A or B-200 by reading generated answers to G82 to G91, then store the choice locally | **done 2026-12-08**: B-200 chosen, all 213 old windows described on local (1,167 chunks) | None |
 | 12 | OPS-001, 004, 003 | Spend guard, notifications, service account; the deploy this forces carries row 10 (v0.3.0) | not started | Deploy |
-| 13 | SYNC-013 follow-up | Promote the chosen descriptions, **after** the deploy, so the app that receives them can combine them | waits on 11 and 12 | Via promotion |
+| 13 | SYNC-013 follow-up | Promote the chosen descriptions, **after** the deploy, so the app that receives them can combine them | **done 2026-12-10**: 213 adds, hosted equals local at 1,167 | Via promotion |
 | Later | SYNC-010 | Screenshot re-description (an experiment behind the gate) | deferred | Replaces of screenshot chunks |
 | After row 13 | SYNC-009a | Detect and notify (read-only), plus channel discovery | stub | None |
 | On its trigger | SYNC-009b | Automated apply | stub; see the deferred-work table | Via promotion |

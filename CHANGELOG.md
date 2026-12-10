@@ -107,6 +107,7 @@ older backup holds the March vectors (see `docs/maintainer-runbook.md`, section 
 
 | Date | Change | Hosted chunks after | Backup after |
 |---|---|---|---|
+| 2026-12-10 | SYNC-012 (part 3): on-screen descriptions for the 213 old video windows (213 adds, no replaces or deletes). Canary wrote 1, then 212. Gate OK, oilflow canary rank 5 as before. Hosted had moved to Weaviate 1.40.10; `make weaviate-compat` passed first. Backup before the canary: `snapshots/20261210T113606Z-promote-before` | 1167 | `snapshots/20261210T114409Z-promote-after` |
 | 2026-11-27 | SYNC-013: the 213 old hybrid video chunks cut down to their narration under the same ids, new `content_hash` and vectors (213 replaces, no adds or deletes; the descriptions are left out). Rehearsed first on the 1.40.5 copy; promoted in one step from the plan, without a canary write. Gate OK, oilflow canary rank 5 (was 1 before the split, accepted). Backup before: `snapshots/20261127T141432Z-promote-before` | 954 | `snapshots/20261127T141453Z-promote-after` |
 | 2026-11-24 | Web content sync of the HelpScout updates (SYNC-002 to SYNC-007): six changed HydroSym pages, 5 chunks added, 59 replaced (21 text changes, 38 `source_lastmod` only), 2 deleted; the canary wrote 1 first | 954 | `snapshots/20261124T125642Z-promote-after` |
 | 2026-11-24 | First new video `yWuBQik8KPs` (SYNC-011/012): 8 chunks, 4 windows of narration plus description. Canary wrote 1, then 7 | 951 | `snapshots/20261124T111609Z-promote-after` |
