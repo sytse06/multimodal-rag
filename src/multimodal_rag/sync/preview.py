@@ -47,30 +47,34 @@ MAX_PAGES = 30  # a guard until the policy file exists
 EXIT_NEEDS_REVIEW = 10
 
 
-def page_chunk_ids(collection: Any, url: str) -> list[str]:
-    """Every chunk the collection holds for a page, screenshots included."""
+def page_objects(collection: Any, url: str) -> list[Any]:
+    """The chunks of exactly this page.
+
+    ``source_url`` is word-tokenized, so ``equal`` also matches every page whose address
+    holds all the words of this one, such as the longer title a page was renamed from.
+    The filter narrows the search; the comparison decides.
+    """
     response = collection.query.fetch_objects(
         filters=Filter.by_property("source_url").equal(url), limit=1000
     )
-    return [str(o.uuid) for o in response.objects]
+    return [o for o in response.objects if o.properties["source_url"] == url]
+
+
+def page_chunk_ids(collection: Any, url: str) -> list[str]:
+    """Every chunk the collection holds for a page, screenshots included."""
+    return [str(o.uuid) for o in page_objects(collection, url)]
 
 
 def page_videos(collection: Any, url: str) -> list[str]:
     """Every video a page's stored chunks link, as document ids."""
-    response = collection.query.fetch_objects(
-        filters=Filter.by_property("source_url").equal(url), limit=1000
-    )
     found: set[str] = set()
-    for obj in response.objects:
+    for obj in page_objects(collection, url):
         found.update(obj.properties.get("embedded_video_ids") or [])
     return sorted(found)
 
 
 def stored_chunks(collection: Any, url: str) -> dict[int, StoredChunk]:
-    response = collection.query.fetch_objects(
-        filters=Filter.by_property("source_url").equal(url), limit=1000
-    )
-    return stored_from_objects(url, response.objects)
+    return stored_from_objects(url, page_objects(collection, url))
 
 
 def describe(diff: PageDiff, fingerprint: str) -> str:
