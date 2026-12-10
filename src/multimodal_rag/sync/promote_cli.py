@@ -94,6 +94,23 @@ def summary(plan: PromotePlan) -> list[str]:
     return lines
 
 
+def next_step(plan: PromotePlan, run_dir: Path) -> list[str]:
+    """The command to copy, so the run directory never has to be looked up."""
+    if not (plan.add or plan.replace or plan.vector or plan.delete):
+        return ["next: nothing to promote"]
+    lines = [f"next: make promote RUN={run_dir}"]
+    if plan.policy.status != "within":
+        lines.append("  add ACCEPT_REVIEW=1 once you have read the policy reasons")
+    lines.append("  canary first: add CANARY_ONLY=1, then make promote-plan again")
+    return lines
+
+
+def after_canary(target: str) -> str:
+    """The canary changed the target, so the plan just used is stale."""
+    command = "make promote-plan"
+    return f"next: {command}" + (f" TARGET={target}" if target != "hosted" else "")
+
+
 def _plan(settings: AppSettings, target_name: str) -> None:
     fingerprint = embedding_fingerprint(
         str(settings.embeddings.base_url), settings.embedding_model
@@ -115,6 +132,7 @@ def _plan(settings: AppSettings, target_name: str) -> None:
     (run_dir / "plan.json").write_text(plan.model_dump_json(indent=2))
     print("\n".join(summary(plan)))
     print(f"kept: {run_dir}")
+    print("\n".join(next_step(plan, run_dir)))
     sys.exit(0 if plan.policy.status == "within" else EXIT_NEEDS_REVIEW)
 
 
@@ -192,6 +210,8 @@ def _run(settings: AppSettings, args: argparse.Namespace) -> None:
             print(f"  backup {label}: {where}")
     for check in result.gate:
         print(f"  gate [{check.status.value}] {check.name}: {check.detail}")
+    if result.status == "canary-ok":
+        print(after_canary(plan.target))
     sys.exit(1 if result.status == "gate-failed" else 0)
 
 

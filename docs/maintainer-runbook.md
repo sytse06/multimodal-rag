@@ -3,6 +3,8 @@
 How to bring changed documentation into the app people use, safely. It is a procedure, so
 it says what to run and what to check. The reasons behind it are in
 `docs/content-update-workflow.md`; the stories are in `docs/epics.md` (Epic 11).
+For a web sync where nothing goes wrong, use the one-page
+[runbook-web-sync.md](runbook-web-sync.md).
 
 An update has two stages. **Stage A** refreshes the copy on your Mac (local Docker).
 **Stage B** copies that reviewed state to the hosted collection that colleagues search. Nothing
@@ -97,7 +99,8 @@ Do these in order. Stop at the first problem.
 2. **Build the plan.** `make sync-plan` fetches only the listed pages (about one Firecrawl
    credit per page), chunks them with the same code `make ingest` uses, compares them with
    what is stored, and writes `runs/<id>/plan.json`. It also uploads the run to the bucket.
-   It writes nothing to Weaviate. Read the summary:
+   It writes nothing to Weaviate. The last lines give the `make sync-apply` command to copy.
+   Read the summary:
 
    - **pages, failures:** failures should be 0. A page that failed to fetch is listed and
      makes the plan need review.
@@ -106,7 +109,9 @@ Do these in order. Stop at the first problem.
    - **template findings:** any line here means the site's header or footer changed and the
      normaliser may need a new rule. Do not apply until you understand it.
    - **removal candidates:** each shows what the page itself says: `gone 404` can be
-     deleted, `still-served` and `unknown` cannot.
+     deleted, `still-served` and `unknown` cannot. `redirect` means it moved, by an HTTP
+     redirect or by a canonical link to another address (`redirect 200`); it can be deleted
+     once the new address is held.
    - **policy:** `within` is exit 0. `needs_review` is exit 10 with the reasons listed: a
      large batch, a source missing too many pages, a changed template. Reading the reasons
      is the review.
@@ -287,7 +292,8 @@ some old, which pushes search results toward the new ones. It lasts a few minute
 
 1. **Plan:** `make promote-plan`. It reads local and hosted and writes
    `runs/promote-hosted-<time>/plan.json`. It lists how many objects to add, replace, refresh
-   the vector of, and delete, and holds a fingerprint of both sides. A normal promotion has
+   the vector of, and delete, and holds a fingerprint of both sides. The last lines give the
+   `make promote` command to copy. A normal promotion has
    almost no vector-only updates; more than 25 needs review, because it means local drifted.
 2. **Rehearse when the code changed since the last promotion, or after a long gap.**
    `make rehearsal-up` starts a second Weaviate; download the newest hosted backup from

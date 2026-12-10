@@ -40,7 +40,7 @@ from multimodal_rag.sync.manifest import upload_run
 from multimodal_rag.sync.plan import Plan
 from multimodal_rag.sync.plan_cli import summary
 from multimodal_rag.sync.policy import load_policy
-from multimodal_rag.sync.preview import page_chunk_ids, page_videos
+from multimodal_rag.sync.preview import page_chunk_ids, page_objects, page_videos
 
 EXIT_NEEDS_REVIEW = 10
 
@@ -102,9 +102,7 @@ def main() -> None:
         collection = client.collections.get(COLLECTION_NAME)
 
         def page_state(page_url: str) -> PageState:
-            objs = collection.query.fetch_objects(
-                filters=Filter.by_property("source_url").equal(page_url), limit=1000
-            ).objects
+            objs = page_objects(collection, page_url)
             text = stored_from_objects(page_url, objs)
             texts = {i: c.text for i, c in text.items()}
             return PageState(texts, len(objs) - len(text))
