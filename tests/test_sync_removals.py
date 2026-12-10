@@ -52,8 +52,12 @@ MARCH = datetime(2026, 3, 13, tzinfo=timezone.utc)
 
 
 class _Response:
-    def __init__(self, status: int) -> None:
+    def __init__(self, status: int, body: bytes = b"") -> None:
         self.status = status
+        self.body = body
+
+    def read(self, limit: int) -> bytes:
+        return self.body[:limit]
 
     def __enter__(self) -> "_Response":
         return self
@@ -72,6 +76,8 @@ class _Opener:
         self.calls += 1
         if isinstance(outcome, BaseException):
             raise outcome
+        if isinstance(outcome, _Response):
+            return outcome
         return _Response(int(outcome))  # type: ignore[call-overload]
 
 
@@ -95,6 +101,22 @@ def test_a_missing_page_is_gone(code: int) -> None:
 
 def test_a_page_that_is_still_served_is_not_a_removal() -> None:
     assert _probe(200) == Probe(STILL_SERVED, 200)
+
+
+def _page(canonical: str) -> _Response:
+    head = f'<head><link rel="canonical" href="{canonical}"/></head>'
+    return _Response(200, head.encode())
+
+
+def test_a_page_naming_another_canonical_address_has_moved() -> None:
+    found = _probe(_page("https://x/new-home"))
+
+    assert found == Probe(REDIRECT, 200, redirect_to="https://x/new-home")
+
+
+@pytest.mark.parametrize("canonical", ["https://x/page", "/page/", "/page", ""])
+def test_a_page_naming_itself_is_still_served(canonical: str) -> None:
+    assert _probe(_page(canonical)) == Probe(STILL_SERVED, 200)
 
 
 def test_a_redirect_reports_where_the_page_went() -> None:
