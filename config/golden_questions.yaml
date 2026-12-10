@@ -258,7 +258,7 @@ questions:
     form: keyword
     basis: "Popular search 'multiple sheets' (12 searches, 17 results)"
     expect:
-      - https://hydrosym.paro.nl/article/523-tutorial-using-multiple-sheets
+      - https://hydrosym.paro.nl/article/522-tutorial-working-with-multiple-sheets
       - https://youtu.be/qAeq5nJLgtg
     required_facts: []   # a bare search term: the check is that the right source ranks, not an answer
     review: correct
@@ -366,7 +366,7 @@ questions:
     video: https://youtu.be/qAeq5nJLgtg
     expect:
       - https://youtu.be/qAeq5nJLgtg
-      - https://hydrosym.paro.nl/article/523-tutorial-using-multiple-sheets
+      - https://hydrosym.paro.nl/article/522-tutorial-working-with-multiple-sheets
     required_facts:
       - "multiple sheets need a predefined paper size in the drawing area, not the free drawing space"
       - "choose a new sheet in the paper size selection, preferably the same size as the first sheet"
@@ -381,7 +381,7 @@ questions:
     video: https://youtu.be/qAeq5nJLgtg
     expect:
       - https://youtu.be/qAeq5nJLgtg
-      - https://hydrosym.paro.nl/article/523-tutorial-using-multiple-sheets
+      - https://hydrosym.paro.nl/article/522-tutorial-working-with-multiple-sheets
     required_facts:
       - "select the connection line, right click and choose Insert Connection Line Break"
       - "without the break the connection is not properly displayed in the drawing output"
@@ -411,7 +411,7 @@ questions:
     expect:
       - https://www.youtube.com/watch?v=oBxuJSyWepU
       - https://hydrosym.paro.nl/article/501-video-how-to-set-up-and-customize-drawing-headers
-      - https://hydrosym.paro.nl/article/447-tutorial-making-or-changing-your-drawing-header-hydrosym-documentation-paro-software
+      - https://hydrosym.paro.nl/article/447-tutorial-drawing-header-hydrosym-documentation-paro-software
     required_facts:
       - "open Drawing Header Setup under Tools and fill in the address and logo"
       - "all predefined headers in new projects then carry the company name and logo"
@@ -427,7 +427,7 @@ questions:
     expect:
       - https://www.youtube.com/watch?v=oBxuJSyWepU
       - https://hydrosym.paro.nl/article/501-video-how-to-set-up-and-customize-drawing-headers
-      - https://hydrosym.paro.nl/article/447-tutorial-making-or-changing-your-drawing-header-hydrosym-documentation-paro-software
+      - https://hydrosym.paro.nl/article/447-tutorial-drawing-header-hydrosym-documentation-paro-software
     required_facts:
       - "the setup only applies automatically to new projects"
       - "in an existing project: in Layout Drawing select the header, right click for Options and choose Update Address"
@@ -650,7 +650,7 @@ questions:
     video: https://www.youtube.com/watch?v=oBxuJSyWepU
     expect:
       - https://www.youtube.com/watch?v=oBxuJSyWepU
-      - https://hydrosym.paro.nl/article/447-tutorial-making-or-changing-your-drawing-header-hydrosym-documentation-paro-software
+      - https://hydrosym.paro.nl/article/447-tutorial-drawing-header-hydrosym-documentation-paro-software
       - https://hydrosym.paro.nl/article/501-video-how-to-set-up-and-customize-drawing-headers
     required_facts: []
     review: open
@@ -1337,7 +1337,7 @@ questions:
     at: 250
     expect:
       - https://www.youtube.com/watch?v=oBxuJSyWepU
-      - https://hydrosym.paro.nl/article/447-tutorial-making-or-changing-your-drawing-header-hydrosym-documentation-paro-software
+      - https://hydrosym.paro.nl/article/447-tutorial-drawing-header-hydrosym-documentation-paro-software
     required_facts:
       - "Drawn by, Checked By, Weight, Paper Size, Page, Scale, Pages, Status, Project Number, Drawing Number and Revision"
       - "a confidentiality notice at the top, and Paro's address and the HydroSym logo on the left"
