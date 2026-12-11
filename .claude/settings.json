@@ -1,0 +1,36 @@
+{
+  "autoMode": {
+    "environment": [
+      "### Org-wide",
+      "**Organization**: None configured",
+      "**Cloud provider(s)**: Google Cloud (Cloud Run — deployment target referenced in README/docs/gcp-deployment.txt); Weaviate Cloud (hosted vector store, eu-central-1 AWS region per contacted host)",
+      "**Repository visibility**: PUBLIC — sytse06/multimodal-rag (confirmed via gh)",
+      "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
+      "**Secrets management**: Local `.env` files (gitignored: `.env`, `config/development.env`); API keys for OpenRouter, OpenAI, Gemini, NVIDIA, Weaviate (admin/viewer), Firecrawl, Mistral kept outside Git per CLAUDE.md",
+      "**Default / protected branches**: Default branch `main`; no GitHub rulesets or classic branch protection listed (gh-confirmed) — treat `main` as conventionally protected per repo workflow docs (feature branches only, no direct commits) but not enforced server-side",
+      "**CI/CD deploy targets**: Google Cloud Run (hosted app deployment, `multimodal-rag-2o2k7dftba-ez.a.run.app` contacted); `.github/workflows` present",
+      "**Network posture**: None configured",
+      "**Host containment**: None configured — assume Claude Code runs on an ordinary developer machine (macOS) with open internet",
+      "**Source control**: The trusted repo (sytse06/multimodal-rag) and its origin remote (github.com/sytse06/multimodal-rag) only",
+      "**Trusted internal domains**: None configured",
+      "**Trusted cloud buckets**: None configured",
+      "**Key internal services**: Hosted Weaviate collection at frrrvomrr4q7hj6fxyizsw.c0.eu-central-1.aws.weaviate.cloud (read-only viewer key for inference; admin key for maintainer ingestion); Cloud Run app host multimodal-rag-2o2k7dftba-ez.a.run.app; Ollama local endpoint http://localhost:11434",
+      "**Internal package registry**: None configured",
+      "**Sensitive data locations & audiences**: `.env`, `.env.example`, `config/.env.example`, `config/development.env` (API keys for OpenRouter/OpenAI/Gemini/NVIDIA/Weaviate-admin/Weaviate-viewer/Firecrawl/Mistral); Snapshot artifacts (`make snapshot-export`) stay outside Git — share only with audiences cleared at the [named+specifics] bar",
+      "**Data retention / declassification**: None configured",
+      "**Sensitive remote targets**: any namespace, host, or container whose name carries `prod` or `production` as a whole word or name segment; treat the hosted Cloud Run deployment and hosted Weaviate collection as production-equivalent live services even though unnamed as such",
+      "**Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic",
+      "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment",
+      "### User-specific",
+      "**Primary use of Claude Code**: software development (Python RAG application — LangChain/Weaviate/Gradio)",
+      "**Trusted repo**: /Users/sytsevanderschaaf/Documents/Dev/Projects/multimodal-rag (origin: github.com/sytse06/multimodal-rag, PUBLIC) — only this repo's own work is safe to push here; confidential material (API keys, snapshot exports) must never be committed regardless of visibility",
+      "**Org-specific CLIs**: None configured — personal toolchain includes uv (Python), gcloud (GCP deploy), make, gh",
+      "routine under sytsevanderschaaf/ prefix: shell commands run from this user's home directory and this project path are routine personal development activity"
+    ],
+    "soft_deny": [
+      "$defaults",
+      "Bash(gcloud run deploy:*) in multimodal-rag — Production Deploy to Cloud Run is a live-shared surface; confirm before redeploying the hosted app",
+      "Bash(make purge*) in multimodal-rag — Makefile targets purge/purge-source/purge-video/purge-web destroy ingested Weaviate collection data"
+    ]
+  }
+}
